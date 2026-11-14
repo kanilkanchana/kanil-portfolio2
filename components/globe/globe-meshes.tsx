@@ -1,6 +1,7 @@
 import { type RefObject } from "react";
+import { Text } from "@react-three/drei";
 import { type BufferGeometry, type Mesh, type ShaderMaterial } from "three";
-import { GLOBE, ORB_COLORS, THEME } from "@/constants/globe-constants";
+import { GLOBE, ORB_COLORS, ORB_LABELS, THEME } from "@/constants/globe-constants";
 import {
   orbFragmentShader,
   orbVertexShader,
@@ -46,12 +47,24 @@ export const GlobeMeshes = ({
         }}
         renderOrder={1}
       >
-        <sphereGeometry args={[0.3, 32, 32]} />
+        <sphereGeometry args={[0.22, 28, 28]} />
         <shaderMaterial
           vertexShader={orbVertexShader}
           fragmentShader={orbFragmentShader}
           uniforms={orbUniforms[index]}
         />
+        <Text
+          position={[0, 0.34, 0.02]}
+          fontSize={0.12}
+          color="#dff9ff"
+          anchorX="center"
+          anchorY="middle"
+          outlineWidth={0.008}
+          outlineColor="#061329"
+          renderOrder={3}
+        >
+          {ORB_LABELS[index]}
+        </Text>
       </mesh>
     ))}
   </>
