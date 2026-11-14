@@ -11,6 +11,7 @@ export const THEME = {
 } as const;
 
 export const ORB_COLORS = ["#58daff", "#8e9cff", "#367ee5", "#51d6c8"] as const;
+export const ORB_LABELS = ["PHP", "Laravel", "Python", "SQL"] as const;
 
 export const GLOBE = {
   sphereRadius: 1.5,
