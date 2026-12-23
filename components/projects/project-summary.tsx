@@ -24,6 +24,11 @@ export const ProjectSummary: FC<ProjectSummaryProps> = ({
       transition={{ duration: 0.5 }}
       className="text-[10px] uppercase tracking-[0.4em] text-neutral-400"
     >
+      {index === total - 1 && (
+        <span className="mb-3 block w-fit rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-200 normal-case">
+          Latest Project
+        </span>
+      )}
       {formatCounter(index, total)} · {project.category}
     </motion.p>
 
