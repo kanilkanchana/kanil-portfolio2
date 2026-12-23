@@ -1,5 +1,6 @@
 "use client";
 
+import { Walker } from "./cosmic-scene";
 import { CmsProvider } from "@/components/portfolio/cms-context";
 import { type CmsData } from "@/lib/portfolio-cms";
 import { type FC } from "react";
@@ -22,7 +23,8 @@ export const HomePage: FC<{data:CmsData}> = ({data}) => (
   <CmsProvider data={data}>
     <PageLoader />
     <CursorOrbit />
-    <GlobeLayer />
+    {data.animation.sphere && <GlobeLayer />}
+    {data.animation.walker && <Walker/>}
     <div id="site-content" className="relative z-10 w-full">
       <Navbar />
       <Hero />
@@ -39,3 +41,4 @@ export const HomePage: FC<{data:CmsData}> = ({data}) => (
     </div>
   </CmsProvider>
 );
+

@@ -1,5 +1,6 @@
 "use client";
 
+import { CosmicScene } from "@/components/portfolio/cosmic-scene";
 import { type FC } from "react";
 import { HeroText } from "@/components/portfolio/hero-text";
 import { ProfileHeroCard } from "@/components/portfolio/profile-hero-card";
@@ -10,7 +11,7 @@ export const Hero: FC = () => (
     id="home"
     className="relative isolate min-h-screen overflow-hidden"
   >
-    <ParallaxBackground />
+    <CosmicScene area="heroScene"><ParallaxBackground /></CosmicScene>
     <div className="kanil-hero-layout">
       <HeroText />
       <ProfileHeroCard />
@@ -27,3 +28,4 @@ export const Hero: FC = () => (
     </a>
   </section>
 );
+

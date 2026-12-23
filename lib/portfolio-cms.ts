@@ -47,6 +47,8 @@ export type CmsData = {
   heroWords: string[];
   meteorWords: string[];
   animation: {
+    sphere:boolean; walker:boolean; companion:boolean; planets:boolean;
+    heroScene:string; aboutScene:string;
     enabled: boolean;
     heroAutoFit: boolean;
     nameEnabled: boolean;
@@ -86,6 +88,8 @@ export const DEFAULT_CMS: CmsData = {
   heroWords: FLIP_WORDS,
   meteorWords: ["ML", "YOLO", "ONNX", "PHP", "Python", "Laravel", "React", "Next.js", "JavaScript", "TypeScript", "SQL", "REST API", "Node.js", "HTML", "CSS", "Docker", "Git", "OpenCV", "AI"],
   animation: {
+    sphere:true, walker:true, companion:true, planets:true,
+    heroScene:"original",aboutScene:"nebula",
     enabled: true,
     heroAutoFit: true,
     nameEnabled: true,

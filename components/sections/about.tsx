@@ -1,5 +1,6 @@
 "use client";
 
+import { CosmicScene, Companion } from "@/components/portfolio/cosmic-scene";
 import { useRef, type FC } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { AboutBio } from "@/components/about/about-bio";
@@ -10,7 +11,7 @@ import { useCms } from "@/components/portfolio/cms-context";
 import { STATS } from "@/constants/hero-constants";
 
 export const About: FC = () => {
-  const {projects, services} = useCms();
+  const {projects, services,animation} = useCms();
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -27,8 +28,9 @@ export const About: FC = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="c-space section-spacing relative overflow-hidden"
+      className="c-space section-spacing isolate relative overflow-hidden"
     >
+      <CosmicScene area="aboutScene"/>
       <motion.div
         aria-hidden
         style={{ y: auroraY, opacity: auroraOpacity }}
@@ -54,6 +56,7 @@ export const About: FC = () => {
           {STATS.map((stat, index) => (
             <AboutStatCard key={stat.label} {...stat} value={index===0 ? String(projects.length).padStart(2,"0") : index===2 ? String(services.length).padStart(2,"0") : stat.value} index={index} />
           ))}
+          {animation.companion && <Companion/>}
         </div>
       </div>
 

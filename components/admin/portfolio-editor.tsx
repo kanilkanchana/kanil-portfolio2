@@ -1,4 +1,5 @@
 "use client";
+import {PRESETS} from "@/lib/cosmic";
 import {DisplayOrder} from "./display-order";
 import { uploadImage } from './upload-images';
 import { gallery, withImages } from '@/lib/project-display';
@@ -72,6 +73,14 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071426]/95 backdrop-blur-xl"><div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div><p className="text-[11px] uppercase tracking-[.3em] text-cyan-400">Kanil Studio / CMS</p><h1 className="text-2xl font-bold">Portfolio Admin</h1><p className="text-xs text-slate-400">Signed in as {email}</p></div><div className="flex flex-wrap items-center gap-3"><a href="/" target="_blank" rel="noreferrer" className={btn}>View Website ↗</a><a href="/admin" className={btn}>Contact Messages</a><button onClick={save} disabled={pending} className="rounded-xl bg-cyan-400 px-5 py-2.5 font-semibold text-slate-950 disabled:opacity-50">{pending?'Working…':'Save changes'}</button><form action={signOut}><button className={btn}>Sign out</button></form></div></div></header>
  <div className="mx-auto max-w-7xl grid gap-6 px-5 py-7 lg:grid-cols-[230px_minmax(0,1fr)]"><nav className="flex flex-wrap content-start gap-2 lg:flex-col">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`rounded-xl px-4 py-3 text-left text-sm transition ${tab===t?'bg-cyan-400 text-[#071426] font-semibold':'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}`}>{t}</button>)}<a href="/admin" className="rounded-xl border border-cyan-400/30 bg-cyan-300/10 px-4 py-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-300/20">✉ Contact Messages ↗</a></nav><main className="min-w-0 rounded-2xl border border-white/10 bg-white/[.035] p-5 md:p-8"><h2 className="mb-6 text-2xl font-semibold">{tab}</h2>
  {tab==='Hero & Animation'&&<div className="space-y-6">
+ <fieldset className="grid gap-4 rounded-2xl border border-cyan-200/20 bg-slate-950/50 p-5 sm:grid-cols-2">
+ <legend className="px-2 font-semibold text-cyan-200">Backgrounds & robots</legend>
+ {(["heroScene","aboutScene"] as const).map(k=><label key={k}>{k==="heroScene"?"Hero":"About"} background
+ <select className="mt-2 block w-full rounded-xl bg-slate-900 p-3" value={d.animation[k]} onChange={e=>patch({animation:{...d.animation,[k]:e.target.value}})}>
+ <option value="original">{k==="heroScene"?"Original mountains":"Original aurora"}</option>
+ {PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
+ {(["sphere","walker","companion","planets"] as const).map((k,i)=><label className="flex items-center gap-3" key={k}><input type="checkbox" checked={d.animation[k]} onChange={e=>patch({animation:{...d.animation,[k]:e.target.checked}})}/>{["Large 3D sphere","Scroll-walking robot","About robot under stats","Planets in cosmic backgrounds"][i]}</label>)}
+ </fieldset>
   <div className="grid gap-5 md:grid-cols-2">
     {field('name','Display name')}
     <Field label="Profile photo URL (or upload under Media)"><input className={inp} value={d.photoUrl} onChange={e=>patch({photoUrl:e.target.value})}/></Field>
