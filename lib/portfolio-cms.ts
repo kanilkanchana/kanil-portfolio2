@@ -60,6 +60,7 @@ export type CmsData = {
     nameFontLoop: boolean;
   };
   skills: string[];
+  projectsV2?: boolean;
   projects: Project[];
   services: Service[];
   experiences: Experience[];
@@ -172,6 +173,7 @@ export function normalizeCms(raw: unknown): CmsData {
         ? r.meteorWords.filter((x) => typeof x === "string" && x.trim()).slice(0, 40)
         : DEFAULT_CMS.meteorWords,
     skills: Array.isArray(r.skills) ? r.skills : DEFAULT_CMS.skills,
+    projectsV2: r.projectsV2 === true,
     projects: Array.isArray(r.projects) ? r.projects : DEFAULT_CMS.projects,
     services: Array.isArray(r.services) ? r.services : DEFAULT_CMS.services,
     certificates: Array.isArray(r.certificates)

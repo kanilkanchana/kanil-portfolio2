@@ -1,5 +1,6 @@
 import { type Metadata } from "next";
 import { loadCms } from "@/lib/portfolio-cms-loader";
+import { publicProjects } from "@/lib/project-display";
 import { HomePage } from "@/components/portfolio/home-page";
 import { HERO_NAME } from "@/constants/hero-constants";
 import {
@@ -52,5 +53,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await loadCms();
-  return <HomePage data={data} />;
+  return <HomePage data={{ ...data, projects: publicProjects(data.projects) }} />;
 }

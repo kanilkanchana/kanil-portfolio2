@@ -10,6 +10,7 @@ import {
 } from "@/constants/projects-constants";
 import { usePinnedProgress } from "@/hooks/use-pinned-progress";
 import { type ProjectListProps } from "@/types/project-types";
+import { SkipProjects } from "./skip-projects";
 import { ProjectPanel } from "./project-panel";
 
 export const PinnedShowcase: FC<ProjectListProps & { projects: Project[] }> = ({ onOpen, projects }) => {
@@ -47,6 +48,7 @@ export const PinnedShowcase: FC<ProjectListProps & { projects: Project[] }> = ({
           ))}
         </motion.div>
 
+        <div className="absolute inset-x-0 bottom-4 z-20 flex justify-center pointer-events-none"><div className="pointer-events-auto"><SkipProjects /></div></div>
         <motion.div
           style={{ scaleX: progressScale, transformOrigin: "0% 50%" }}
           className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-coral via-lavender to-royal"

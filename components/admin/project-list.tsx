@@ -1,5 +1,6 @@
 "use client";
 
+import { latestProject } from "@/lib/project-display";
 import { useState } from "react";
 import type { Project } from "@/types/portfolio-types";
 
@@ -23,6 +24,7 @@ function Thumbnail({ src }: { src: string }) {
 
 export function ProjectList({ projects, pending, change, upload }: Props) {
   const [open, setOpen] = useState<number | null>(null);
+  const latest = latestProject(projects);
   function add() {
     const id = Date.now();
     change([...projects, {
@@ -37,7 +39,7 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
         <p className="text-sm text-slate-400">{projects.length} / 50 projects · Newest first</p>
         <button disabled={pending || projects.length >= 50} onClick={add} className="rounded-xl bg-cyan-400 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50">+ Add Project</button>
       </div>
-      {[...projects].reverse().map((p, index) => {
+      {[...projects].reverse().map(p => {
         const edit = (values: Partial<Project>) =>
           change(projects.map(item => item.id === p.id ? { ...item, ...values } : item));
         const expanded = open === p.id;
@@ -47,11 +49,12 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
               className="flex w-full items-center gap-3 rounded-2xl p-4 text-left hover:bg-white/5">
               <Thumbnail key={p.image} src={p.image.trim()} />
               <span className="min-w-0 flex-1">
-                {index === 0 && <span className={badge}>Latest Project</span>}
+                {p.hidden && <span className="rounded-full bg-amber-300/10 px-3 py-1 text-xs text-amber-200">Hidden</span>}
+                {latest === p && <span className={badge}>Latest Project</span>}
                 <strong className="mt-1 block truncate">{p.title || "Untitled"}</strong>
                 <span className="block truncate text-sm text-slate-400">{p.category}</span>
               </span>
-              <span className="text-sm text-cyan-200">{expanded ? "Close" : "Edit"}</span>
+              <span className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-sm font-semibold text-cyan-200">{expanded ? "Close" : "Edit"}</span>
             </button>
             {expanded && <div className="grid gap-4 border-t border-white/10 p-4 text-sm text-slate-300 md:grid-cols-2">
               <label>Title<input className={input} value={p.title} onChange={e => edit({title:e.target.value})} /></label>
@@ -69,12 +72,30 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
               <label>Image URL · filled after upload<input className={input} disabled={pending} placeholder="https:// or /images/…" value={p.image} onChange={e => edit({image:e.target.value})} /></label>
               <label className="md:col-span-2">Description<textarea className={input} rows={3} value={p.description} onChange={e => edit({description:e.target.value})} /></label>
               <label className="md:col-span-2">Details (one per line)<textarea className={input} rows={4} value={p.subDescription.join("\n")} onChange={e => edit({subDescription:e.target.value.split("\n")})} /></label>
-              <button className="justify-self-start text-rose-300" disabled={pending} onClick={() => {
+              <div className="flex flex-wrap gap-3 border-t border-white/10 pt-4 md:col-span-2">
+                <button type="button" disabled={pending || p.hidden} aria-pressed={!!p.latest}
+                  className="rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-4 py-2.5 font-semibold text-cyan-200 hover:bg-cyan-400/20 disabled:opacity-50"
+                  onClick={() => change(projects.map(item => ({...item, latest: item === p && !p.latest})))}>
+                  {p.latest ? "★ Use automatic latest" : "☆ Show as Latest"}
+                </button>
+                <button type="button" disabled={pending}
+                  className="rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 font-semibold text-white hover:bg-white/10"
+                  onClick={() => edit({hidden: !p.hidden, latest: false})}>
+                  {p.hidden ? "Show on website" : "Don’t Show"}
+                </button>
+                <button type="button" className="rounded-xl border border-rose-300/30 bg-rose-400/10 px-4 py-2.5 font-semibold text-rose-200 hover:bg-rose-400/20 sm:ml-auto" disabled={pending} onClick={() => {
                 if (confirm("Remove " + p.title + " from the portfolio?")) {
                   change(projects.filter(item => item.id !== p.id));
                   setOpen(null);
                 }
-              }}>Remove project</button>
+              }}>Remove</button>
+                <p className="w-full text-xs text-slate-400">
+                  {p.hidden ? "Hidden from the website. Restore it before marking it as latest." :
+                    projects.some(item => item.latest) ? "The selected project stays latest until you switch back to automatic." :
+                    "Automatic · The newest visible project gets the Latest Project badge."}
+                  {" "}Save changes to publish.
+                </p>
+              </div>
             </div>}
           </section>
         );

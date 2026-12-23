@@ -8,6 +8,7 @@ import {
   type ProjectListProps,
   type ProjectPanelProps,
 } from "@/types/project-types";
+import { SkipProjects } from "./skip-projects";
 import { ProjectPanel } from "./project-panel";
 
 const LazyPanel: FC<Omit<ProjectPanelProps, "showPreview">> = (props) => {
@@ -22,13 +23,15 @@ const LazyPanel: FC<Omit<ProjectPanelProps, "showPreview">> = (props) => {
 export const VerticalProjects: FC<ProjectListProps & { projects: Project[] }> = ({ onOpen, projects }) => (
   <div className="mt-12 space-y-20">
     {projects.map((project, index) => (
+      <div key={project.id}>
       <LazyPanel
-        key={project.id}
         project={project}
         index={index}
         total={projects.length}
         onOpen={() => onOpen(project)}
       />
+      <div className="flex justify-center"><SkipProjects /></div>
+      </div>
     ))}
   </div>
 );

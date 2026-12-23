@@ -7,6 +7,8 @@ export interface ProjectTag {
 }
 
 export interface Project {
+  hidden?: boolean;
+  latest?: boolean;
   id: number;
   title: string;
   category: string;
