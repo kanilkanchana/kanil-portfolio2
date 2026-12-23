@@ -21,8 +21,8 @@ export const Projects: FC = () => {
   const pinned = mounted && !isMobile;
 
   return (
-    <section id="work" className="relative">
-      <ProjectsHeader showcase={projectsV2} total={projects.length} />
+    <section id="work" className={projectsV2 ? "relative scroll-mt-24 px-3 sm:px-6 lg:px-10" : "relative"}>
+      {!projectsV2 && <ProjectsHeader total={projects.length} />}
 
       {projectsV2 ? (
         <ProjectShowcase modalOpen={!!active} projects={projects} onOpen={setActive} />

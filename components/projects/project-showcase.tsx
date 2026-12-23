@@ -6,7 +6,7 @@ import type { ProjectListProps } from "@/types/project-types";
 function Cover({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false);
   if (!project.image || failed) return (
-    <div className="grid h-full place-items-center bg-gradient-to-br from-amber-100/10 to-orange-900/20 text-6xl font-black text-white/60">
+    <div className="grid h-full place-items-center bg-gradient-to-br from-cyan-300/15 to-indigo-500/20 text-6xl font-black text-white/60">
       {project.title.slice(0, 2).toUpperCase()}
     </div>
   );
@@ -18,8 +18,8 @@ function Cover({ project }: { project: Project }) {
 
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const circle = "grid size-11 place-items-center rounded-full border border-[#ddbc8f]/50 text-xl transition-colors hover:bg-[#f6dbb4] hover:text-[#191311] focus-visible:outline-2";
-const caption = "font-mono text-[11px] uppercase tracking-widest text-[#d0ad83]";
+const circle = "grid size-11 place-items-center rounded-full border border-cyan-300/50 text-xl transition-colors hover:bg-cyan-300 hover:text-slate-950 focus-visible:outline-2";
+const caption = "font-mono text-[11px] uppercase tracking-widest text-cyan-200";
 
 export function ProjectShowcase({ projects, onOpen, modalOpen }: ProjectListProps & { projects: Project[]; modalOpen: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -56,48 +56,50 @@ export function ProjectShowcase({ projects, onOpen, modalOpen }: ProjectListProp
   const details = p.subDescription.filter(line => line.trim()).join(" ");
   return (
     <div ref={ref} role="region" aria-label="Featured projects" aria-roledescription="carousel"
-      className="relative isolate mx-auto my-12 max-w-7xl overflow-hidden border-y border-[#dbb78e]/30 bg-[#171210] px-5 py-10 text-[#f7e5ca] sm:px-10 lg:py-16"
-      style={{backgroundImage:"radial-gradient(ellipse at right top,#72371e40,transparent 65%),radial-gradient(#efb78812 1px, transparent 1px)",backgroundSize:"auto, 36px 36px"}}>
-      <div aria-hidden="true" className="pointer-events-none absolute top-1/4 -right-1/4 -z-10 h-3/4 w-3/4 -rotate-12 rounded-[50%] border border-[#ddbc8f]/20 ring-1 ring-[#ddbc8f]/10 ring-offset-[24px] ring-offset-transparent" />
-      <div className="flex items-center gap-5 font-mono text-xs text-[#deb98d]">
-        [ {pad(index + 1)} / {pad(count)} ]
-        {p.latest && <span className="rounded-full border border-[#deb98d]/40 px-3 py-1">Latest Project</span>}
+      className="relative isolate mx-auto my-10 max-w-7xl rounded-3xl border border-cyan-200/15 bg-[#071426]/90 p-4 text-white shadow-2xl sm:p-6 lg:p-[clamp(1.5rem,4svh,3rem)]"
+      style={{backgroundImage:"radial-gradient(ellipse at right top, rgba(0,196,255,.14), transparent 65%),radial-gradient(ellipse at left bottom,rgba(86,74,221,.09),transparent 60%)"}}>
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 sm:gap-4">
+        <h2 className="text-sm font-semibold tracking-tight max-[360px]:text-xs sm:text-lg">Selected work</h2>
+        <span className="font-mono text-xs text-cyan-300">{pad(index + 1)} / {pad(count)}</span>
+        {p.latest && <span className="ml-auto rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-1 text-[10px] max-[360px]:px-1 font-semibold text-cyan-200 sm:px-3 sm:text-xs">Latest Project</span>}
       </div>
       <div aria-live={playing ? "off" : "polite"}>
         <motion.div key={p.id} initial={visible && !reduce ? {opacity: 0.35} : false} animate={{opacity: 1}} transition={{duration:0.45}}
-          className="mt-5 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-          <div className="min-w-0 break-words">
-            <h3 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{p.title}</h3>
-            <p className="mt-2 font-mono text-xs text-[#d0ad83]">{p.category}</p>
-            {p.description && <div className="mt-8">
-              <h4 className={caption}>The question</h4>
-              <p className="mt-3 line-clamp-4 leading-7 text-[#dccdbc]">{p.description}</p>
+          className="mt-4 grid min-w-0 grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-6 lg:gap-10">
+          <div className="contents md:block md:min-w-0 [overflow-wrap:anywhere]">
+            <div><h3 className="text-[clamp(1.2rem,2.25vw,2.35rem)] font-semibold leading-[1.14] tracking-tight text-balance">{p.title}</h3>
+            <p className="mt-2 text-xs text-slate-400 sm:text-sm">{p.category}</p></div>
+            <div className="order-3 md:mt-4">
+            {p.description && <div className="hidden md:block [@media(min-height:780px)]:block max-md:mb-3">
+              <h4 className={caption}>Overview</h4>
+              <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-300 xl:text-base">{p.description}</p>
             </div>}
-            {details && <div className="mt-7">
+            {details && <div className="mt-4 hidden lg:block [@media(max-height:740px)]:!hidden">
               <h4 className={caption}>My contribution</h4>
-              <p className="mt-3 line-clamp-4 leading-7 text-[#dccdbc]">{details}</p>
+              <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-300 xl:text-base">{details}</p>
             </div>}
-            <div className="mt-7 flex flex-wrap gap-6 font-mono text-xs">
-              <button className="border-b border-[#bb9269] pb-2" onClick={() => onOpen(p)}>Read the case study　→</button>
-              {p.href && <a href={p.href} target="_blank" rel="noopener noreferrer" className="pb-2 hover:underline">Visit project ↗</a>}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold sm:text-sm md:mt-4">
+              <button className="min-h-11 rounded-full bg-cyan-300 px-4 text-slate-950 hover:bg-cyan-200" onClick={() => onOpen(p)}>Read the case study →</button>
+              {p.href && <a href={p.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-cyan-200 hover:underline">Visit project ↗</a>}
+            </div>
             </div>
           </div>
           <button aria-label={"View details for " + p.title} onClick={() => onOpen(p)}
-            className="group aspect-video w-full overflow-hidden rounded-xl border border-[#ddbc8f]/25 bg-[#100e0d] shadow-2xl">
+            className="group order-2 aspect-video max-h-[42svh] w-full min-w-0 overflow-hidden rounded-xl border border-cyan-300/25 bg-slate-950 shadow-2xl">
             <Cover project={p} />
           </button>
         </motion.div>
       </div>
-      {count > 1 && <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs">
+      {count > 1 && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3 text-xs font-semibold sm:gap-3 sm:text-sm">
         <button aria-label="Previous project" className={circle} onClick={() => select(index-1)}>←</button>
         <button aria-label="Next project" className={circle} onClick={() => select(index+1)}>→</button>
-        <button className="rounded-full border border-[#ddbc8f]/40 px-4 py-3 hover:bg-white/10" onClick={() => {setPaused(!stopped);setShowIndex(false)}}>{stopped ? "Play" : "Pause"}</button>
-        <button aria-expanded={showIndex} className="py-3 hover:underline sm:ml-4" onClick={() => setShowIndex(!showIndex)}>{showIndex ? "Close project index ↑" : "Open the full project index →"}</button>
+        <button className="rounded-full border border-cyan-300/40 px-3 py-3 hover:bg-white/10" onClick={() => {setPaused(!stopped);setShowIndex(false)}}>{stopped ? "Play" : "Pause"}</button>
+        <button aria-expanded={showIndex} className="ml-auto min-h-11 text-cyan-200 hover:underline" onClick={() => setShowIndex(!showIndex)}>{showIndex ? "Close index ↑" : "All projects →"}</button>
       </div>}
       {showIndex && <div className="mt-6 grid gap-2 sm:grid-cols-2">
         {items.map((item,i) => <button key={item.id} onClick={() => select(i)} aria-current={index===i}
-          className="rounded-lg border border-white/10 p-3 text-left text-sm hover:bg-white/10 aria-current:bg-white/10">
-          <span className="mr-3 font-mono text-[#deb98d]">{pad(i+1)}</span>{item.title}
+          className="rounded-lg border border-white/10 p-3 text-left text-sm [overflow-wrap:anywhere] hover:bg-white/10 aria-current:bg-white/10">
+          <span className="mr-3 font-mono text-cyan-300">{pad(i+1)}</span>{item.title}
         </button>)}
       </div>}
     </div>
