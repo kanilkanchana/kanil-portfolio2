@@ -135,7 +135,9 @@ function ContactPanel(){
         <div className="relative min-h-[clamp(14rem,35svh,21rem)] overflow-hidden md:min-h-[clamp(20rem,48svh,35rem)]">
           <div aria-hidden="true" className="absolute left-[8%] top-[12%] aspect-square w-[84%] rounded-full border border-cyan-100/20 shadow-[0_0_0_25px_#67e8f908,0_0_0_60px_#67e8f906]"/>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cms.photoUrl||"/profile/kanil-profile.png"} alt={cms.name} loading="lazy" className="absolute inset-0 size-full object-contain object-bottom"/>
+          <img src={cms.photoUrl||"/profile/kanil-profile.png"} alt={cms.name} loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_22%]"
+            style={{maskImage:"linear-gradient(to right, #000 62%, transparent 100%)"}}/>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061326] via-transparent to-transparent"/>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061326] to-transparent px-6 pb-5 pt-16"><p className="font-semibold">{cms.name}</p><p className="text-xs text-cyan-200">{cms.role}</p></div>
         </div>
         <div className="flex min-w-0 flex-col justify-center px-5 py-7 sm:px-9 md:py-9 lg:px-14">
@@ -166,12 +168,14 @@ function ContactPanel(){
       onTouchMove={e=>{if(e.currentTarget.scrollTop<=0 && e.touches[0].clientY-finger.current>35)close()}}
       onKeyDown={e=>{if(["ArrowUp","PageUp"].includes(e.key)&&e.currentTarget.scrollTop<=0){e.preventDefault();close()}}}
       onClick={e=>{if((e.target as Element).closest('a[href^="#"]')){armed.current=false;setFull(false)}}}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-[#030b19] p-0 text-white backdrop:bg-[#030b19]">
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 text-white backdrop:bg-transparent">
       <button aria-label="Close full screen" onClick={close} className="fixed right-4 top-4 z-50 grid size-11 place-items-center rounded-full border border-white/25 bg-slate-950/90 text-2xl hover:bg-cyan-900">×</button>
-      <motion.div initial={reduced?false:{opacity:0.65,scale:0.97}} animate={{opacity:1,scale:1}} transition={{duration:0.28}}
-        className="mx-auto flex min-h-dvh max-w-[96rem] flex-col justify-center px-3 py-4 sm:px-8 lg:px-14">
+      <motion.div initial={reduced?false:{opacity:0,scale:0.985,y:16}} animate={{opacity:1,scale:1,y:0}} transition={{duration:reduced?0:0.58,ease:[0.22,1,0.36,1]}}
+        className="min-h-dvh bg-[#030b19] bg-[radial-gradient(ellipse_at_top_left,#103353,transparent_60%)]">
+        <div className="mx-auto flex min-h-dvh max-w-[96rem] flex-col justify-center px-3 py-4 sm:px-8 lg:px-14">
         {portrait}
         <FooterLinks/>
+        </div>
       </motion.div>
     </dialog>}
   </>
