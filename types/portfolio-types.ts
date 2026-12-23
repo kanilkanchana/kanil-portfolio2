@@ -30,6 +30,7 @@ export interface SocialLink {
 }
 
 export interface Experience {
+  location?: string;
   hidden?: boolean;
   campusPhoto?: string;
   showPhoto?: boolean;

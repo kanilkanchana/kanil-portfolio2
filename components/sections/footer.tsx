@@ -6,7 +6,7 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useCms } from "@/components/portfolio/cms-context";
 
 const chat = "https://wa.me/94762988952";
-const navigation = [["Home","home"],["About","about"],["Services","services"],["Projects","work"],["Education","education"],["Certificates","certificates"],["Contact","contact"]];
+const navigation = [["Home","home"],["About","about"],["Services","services"],["Projects","work"],["Education","experience"],["Institutions","education"],["Certificates","certificates"],["Contact","contact"]];
 const notes = [
   {title:"Start with the person", quote:"Great software feels effortless when it fits the way people already work.", detail:"I start by asking who will use the product and which part of their day could be easier."},
   {title:"Test the idea", quote:"The most useful prototype answers one question before I build the rest.", detail:"For a vision project, that can mean checking a few frames by hand before trusting a vehicle count."},
@@ -189,9 +189,9 @@ function FooterLinks(){
         <p className="my-4 max-w-xs text-sm leading-relaxed text-slate-300">Computer vision, machine learning and software development in Sri Lanka.</p>
         <div className="flex flex-wrap gap-3">{cms.contactMethods.filter(m=>m.enabled&&["github","linkedin"].includes(m.type)&&m.href.startsWith("https://")).map(m=><a key={m.id} className={link} href={m.href} target="_blank" rel="noopener noreferrer">{m.label} ↗</a>)}<a className={link} href={chat} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
       </div>
-      <nav aria-label="Footer"><h3 className={label+" mb-3"}>Navigation</h3>{navigation.filter(([,id])=>id!=="education"||cms.education.length).map(([title,id])=><a key={id} className={link} href={"#"+id}>{title}</a>)}</nav>
+      <nav aria-label="Footer"><h3 className={label+" mb-3"}>Navigation</h3>{navigation.filter(([,id])=>id!=="education"||cms.institutions.length).map(([title,id])=><a key={id} className={link} href={"#"+id}>{title}</a>)}</nav>
       <div><h3 className={label+" mb-3"}>Featured work</h3>{projects.map(p=><a key={p.id} title={p.title} className={link} href={/^https?:\/\//.test(p.href)?p.href:"#work"}>{p.title.split(/ [–—|] | - /)[0]}</a>)}{extras.map(s=><a key={s.url} className={link} href={s.url}>{s.label}</a>)}</div>
-      <div><h3 className={label+" mb-4"}>Availability</h3><p className="text-sm leading-relaxed text-emerald-200">{cms.availability}</p>{cms.education[0] && <p className="mt-4 text-sm text-slate-300">{cms.education[0].job}</p>}<p className="mt-2 text-sm text-slate-400">Warakapola, Sri Lanka</p></div>
+      <div><h3 className={label+" mb-4"}>Availability</h3><p className="text-sm leading-relaxed text-emerald-200">{cms.availability}</p>{cms.institutions[0] && <p className="mt-4 text-sm text-slate-300">{cms.institutions[0].job}</p>}<p className="mt-2 text-sm text-slate-400">Warakapola, Sri Lanka</p></div>
     </div>
 
     <div className="flex items-center justify-between gap-4 border-t border-white/10 py-4 text-xs text-slate-400"><span>© {new Date().getFullYear()} {cms.name}</span><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>
