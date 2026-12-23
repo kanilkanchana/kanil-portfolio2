@@ -1,3 +1,4 @@
+import {InstitutionLogo,logoStyle,styles} from "@/components/portfolio/institution-logo";
 import {useState} from "react";
 import type {Experience} from "@/types/portfolio-types";
 import {educationPhotos} from "@/lib/education";
@@ -24,7 +25,7 @@ export function EducationLogos({item,change,busy,setBusy}:{
         setStatus("Uploading "+(i+1)+" of "+files.length+" · "+file.name);
         try{
           const url=await uploadImage(file);
-          if(logo)change({logoUrl:url});
+          if(logo)change({logoUrl:url,logoStyle:file.type==="image/png"?"none":item.logoStyle??"rectangle"});
           else added.push({url,caption:""});
         }catch(e){errors.push(file.name+" · "+(e instanceof Error?e.message:"Upload failed"))}
       }
@@ -44,9 +45,13 @@ export function EducationLogos({item,change,busy,setBusy}:{
       </label>
     </div>
     <p role="status" className="break-words text-cyan-200">{status}</p>
-    {item.logoUrl && <div className="flex items-center gap-4">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={item.logoUrl} className="h-16 w-36 rounded-lg bg-white object-contain p-2" alt="Logo preview"/>
+    {item.logoUrl && <div className="flex flex-wrap items-center gap-4">
+      <InstitutionLogo item={item}/>
+      <div role="group" aria-label="Logo style" className="flex flex-wrap gap-2">
+        {Object.entries(styles).map(([key,text])=><button type="button" key={key}
+          aria-pressed={logoStyle(item)===key} onClick={()=>change({logoStyle:key as keyof typeof styles})}
+          className="rounded-lg border border-white/15 px-3 py-2 text-xs aria-pressed:bg-cyan-300 aria-pressed:text-slate-950">{text}</button>)}
+      </div>
       <button className="text-rose-200" onClick={()=>change({logoUrl:""})}>Remove logo</button>
     </div>}
     {photos.length>0 && <label className="flex gap-2"><input type="checkbox" checked={item.showPhoto!==false} onChange={e=>change({showPhoto:e.target.checked})}/> Show gallery</label>}

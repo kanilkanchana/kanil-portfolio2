@@ -30,6 +30,7 @@ export interface SocialLink {
 }
 
 export interface Experience {
+  logoStyle?: "none" | "border" | "rectangle" | "circle";
   description?: string;
   photos?: {url:string; caption:string; hidden?:boolean}[];
   location?: string;

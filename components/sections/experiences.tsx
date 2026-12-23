@@ -1,4 +1,5 @@
 "use client";
+import {InstitutionLogo} from "@/components/portfolio/institution-logo";
 
 import { useCms } from "@/components/portfolio/cms-context";
 import { EducationGallery } from "@/components/portfolio/education-gallery";
@@ -18,10 +19,7 @@ export function Experiences() {
                 <div className="relative grid aspect-[1.9] place-items-center overflow-hidden bg-gradient-to-br from-[#143653] to-[#090f22]">
                   {photo && <EducationGallery item={item}/>}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071428]/60 via-transparent to-transparent"/>
-                  {item.logoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.logoUrl} loading="lazy" alt={item.job+" logo"} className={photo?"absolute bottom-2 left-2 h-10 w-[32%] max-w-32 rounded-lg bg-white p-2 object-contain shadow-lg":"relative w-3/5 max-w-80 rounded-xl bg-white p-4 object-contain"}/>
-                  )}
+                  <InstitutionLogo item={item} mode={photo?"overlay":"large"}/>
                   {!photo && !item.logoUrl && <span className="relative text-5xl font-bold text-cyan-100">{item.job.slice(0,2).toUpperCase()}</span>}
                 </div>
                 <div className="grid flex-1 items-end gap-4 border-t border-white/10 p-5 [overflow-wrap:anywhere] sm:p-7 xl:grid-cols-[1fr_auto]">

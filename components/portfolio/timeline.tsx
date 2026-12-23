@@ -1,4 +1,5 @@
 "use client";
+import {InstitutionLogo} from "./institution-logo";
 
 import { useEffect, useRef, useState, type FC } from "react";
 import { useScroll, useTransform, motion, useInView } from "motion/react";
@@ -8,10 +9,7 @@ import { EducationGallery } from "./education-gallery";
 
 function Badge({item}:{item:Experience}){
   if(!item.logoUrl)return item.logoUrl===undefined && item.job==="Personal & client projects" ? <span className="mb-2 inline-grid size-12 place-items-center rounded-xl bg-gradient-to-br from-cyan-300 to-indigo-400 text-lg font-bold text-slate-950">KK</span> : null;
-  return <div className="mb-2 inline-flex h-16 max-w-full items-center self-start rounded-xl border border-cyan-100/25 bg-white px-3 py-2">
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={item.logoUrl} alt={item.job+" logo"} className="h-full max-w-36 object-contain"/>
-  </div>
+  return <InstitutionLogo item={item}/>;
 }
 
 const TimelineItem: FC<{ item: Experience; index: number }> = ({
