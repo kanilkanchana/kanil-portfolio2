@@ -92,9 +92,9 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  {tab==='Projects'&&<>
    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-4">
      <div><h3 className="font-semibold">Website project layout</h3>
-       <p className="mt-1 text-sm text-slate-400">{d.projectsV2 ? 'V2 · Responsive card grid' : 'V1 · Slides with Skip Projects'}</p>
+       <p className="mt-1 text-sm text-slate-400">{d.projectsV2 ? 'V2 · Auto showcase · 8 seconds' : 'V1 · Slides with Skip Projects'}</p>
      </div>
-     <button type="button" role="switch" aria-label="Use V2 project grid" aria-checked={!!d.projectsV2} disabled={pending}
+     <button type="button" role="switch" aria-label="Use V2 automatic showcase" aria-checked={!!d.projectsV2} disabled={pending}
        onClick={()=>patch({projectsV2:!d.projectsV2})}
        className="flex items-center gap-3 rounded-full border border-white/15 bg-slate-950 px-4 py-2 text-sm font-semibold">
        V2 {d.projectsV2 ? 'On' : 'Off'}

@@ -7,7 +7,7 @@ import { PinnedShowcase } from "@/components/projects/pinned-showcase";
 import { ProjectsHeader } from "@/components/projects/projects-header";
 import { VerticalProjects } from "@/components/projects/vertical-projects";
 import { useCms } from "@/components/portfolio/cms-context";
-import { ProjectGrid } from "@/components/projects/project-grid";
+import { ProjectShowcase } from "@/components/projects/project-showcase";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { type Project } from "@/types/portfolio-types";
 
@@ -22,10 +22,10 @@ export const Projects: FC = () => {
 
   return (
     <section id="work" className="relative">
-      <ProjectsHeader grid={projectsV2} total={projects.length} />
+      <ProjectsHeader showcase={projectsV2} total={projects.length} />
 
       {projectsV2 ? (
-        <ProjectGrid projects={projects} onOpen={setActive} />
+        <ProjectShowcase modalOpen={!!active} projects={projects} onOpen={setActive} />
       ) : pinned ? (
         <PinnedShowcase projects={projects} onOpen={setActive} />
       ) : (
