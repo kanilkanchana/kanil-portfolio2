@@ -13,7 +13,7 @@ export const Services: FC = () => { const services=useCms().services; return (
     <SectionHeader
       className="mb-10 md:mb-14"
       eyebrow={`Specialties · ${padIndex(services.length)}`}
-      title={<>What I build, <span className="text-gradient">from UI to API.</span></>}
+      title={<>What I build with <span className="text-gradient">AI and code.</span></>}
       hint={["Explore", "Services"]}
     />
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-7">

@@ -1,5 +1,6 @@
 "use client";
 
+import { areas, projectAreas } from "@/lib/project-areas";
 import { gallery, withImages, draft, latestProject } from "@/lib/project-display";
 import { useState } from "react";
 import type { Project } from "@/types/portfolio-types";
@@ -64,6 +65,19 @@ export function ProjectList({ projects, pending, change, upload, reports, status
             {expanded && <div className="grid gap-4 border-t border-white/10 p-4 text-sm text-slate-300 md:grid-cols-2">
               <label>Title<input className={input} value={p.title} onChange={e => edit({title:e.target.value})} /></label>
               <label>Category<input className={input} value={p.category} onChange={e => edit({category:e.target.value})} /></label>
+              <fieldset className="md:col-span-2">
+                <legend className="mb-2">Project filters · select one or more</legend>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={badge} aria-pressed={!p.areas?.length} onClick={()=>edit({areas:[]})}>Auto</button>
+                  {areas.map(area => {
+                    const selected = p.areas ?? [];
+                    return <button type="button" key={area} aria-pressed={selected.includes(area)}
+                      className="rounded-full border border-white/20 px-3 py-2 text-xs aria-pressed:bg-cyan-300 aria-pressed:text-slate-950"
+                      onClick={()=>edit({areas:selected.includes(area)?selected.filter(a=>a!==area):[...selected,area]})}>{area}</button>;
+                  })}
+                </div>
+                <p className="mt-2 text-xs text-slate-400">{p.areas?.length?"Selected":"Auto"} · {projectAreas(p).join(" / ")}</p>
+              </fieldset>
               <label className="md:col-span-2">Project URL<input type="url" placeholder="https://" className={input} value={p.href} onChange={e => edit({href:e.target.value})} /></label>
               <fieldset disabled={pending} className="min-w-0 space-y-3 rounded-2xl border border-cyan-300/20 bg-slate-950/40 p-4 md:col-span-2">
                 <legend className="px-2 font-semibold text-cyan-100">Project images</legend>

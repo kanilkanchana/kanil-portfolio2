@@ -6,9 +6,11 @@ import { AboutBio } from "@/components/about/about-bio";
 import { AboutStatCard } from "@/components/about/about-stat-card";
 import { SkillsMarquee } from "@/components/about/skills-marquee";
 import { SectionHeader } from "@/components/ui/section-header";
+import { useCms } from "@/components/portfolio/cms-context";
 import { STATS } from "@/constants/hero-constants";
 
 export const About: FC = () => {
+  const {projects, services} = useCms();
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -40,8 +42,8 @@ export const About: FC = () => {
         eyebrow="About"
         title={
           <>
-            Engineering products that{" "}
-            <span className="text-gradient">people actually use.</span>
+            Computer vision and{" "}
+            <span className="text-gradient">software development.</span>
           </>
         }
       />
@@ -50,7 +52,7 @@ export const About: FC = () => {
         <AboutBio />
         <div className="grid grid-cols-2 gap-4 lg:col-span-5">
           {STATS.map((stat, index) => (
-            <AboutStatCard key={stat.label} {...stat} index={index} />
+            <AboutStatCard key={stat.label} {...stat} value={index===0 ? String(projects.length).padStart(2,"0") : index===2 ? String(services.length).padStart(2,"0") : stat.value} index={index} />
           ))}
         </div>
       </div>

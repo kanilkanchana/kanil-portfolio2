@@ -38,7 +38,7 @@ export const HeroText: FC = () => {
           Hi, I&apos;m {cms.name}
         </h1>
 
-        <div className="reveal mt-2 text-4xl lg:text-5xl font-bold leading-tight text-[#e6efff]" style={delay(0.19)}>
+        <div className="reveal mt-2 text-[clamp(1.65rem,2.8vw,3rem)] font-bold leading-tight text-[#e6efff]" style={delay(0.19)}>
           {cms.role}
           <div>{cms.prefix}</div>
         </div>
@@ -89,7 +89,7 @@ export const HeroText: FC = () => {
           Hi, I&apos;m {cms.name.split(' ')[0]}
         </p>
 
-        <div className="reveal text-3xl font-bold text-[#e6efff]" style={delay(0.19)}>
+        <div className="reveal text-[clamp(1.25rem,5.6vw,1.875rem)] font-bold text-[#e6efff]" style={delay(0.19)}>
           {cms.role}
           <div>{cms.prefix}</div>
         </div>

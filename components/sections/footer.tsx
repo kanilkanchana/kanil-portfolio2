@@ -42,7 +42,7 @@ export const Footer: FC = () => {
             <span>{cms.name}</span>
           </div>
           <p className="mt-3 text-sm text-neutral-400 max-w-sm">
-            Building web and backend projects with Laravel, PHP and Python.{" "}
+            Computer vision, machine learning, web apps and backend APIs.{" "}
             {CONTACT_EMAIL && <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="text-white hover:text-coral transition-colors"

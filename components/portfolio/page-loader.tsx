@@ -61,7 +61,7 @@ export const PageLoader: FC = () => {
           className="reveal mt-3 text-[10px] uppercase tracking-[0.4em] text-neutral-400 md:text-xs"
           style={{ animationDelay: "0.16s" }}
         >
-          Software Engineer · Building scalable products
+          AI & ML · Web & Backend Development
         </p>
 
         <div

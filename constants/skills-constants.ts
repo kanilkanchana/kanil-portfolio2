@@ -1,1 +1,1 @@
-export const SKILL_CHIPS = ["Laravel", "PHP", "Python", "SQLite", "REST APIs", "Backend Development", "HTML", "CSS", "JavaScript", "Git", "JupyterLab", "Image Processing", "Anaconda", "Responsive Web", "Database Design", "AI Fundamentals"];
+export const SKILL_CHIPS = ["Machine Learning", "Computer Vision", "YOLO", "ONNX", "Object Tracking", "Node.js", "MongoDB", "Laravel", "PHP", "Python", "SQLite", "REST APIs", "Backend Development", "HTML", "CSS", "JavaScript", "Git", "JupyterLab", "Image Processing", "Anaconda", "Responsive Web", "Database Design", "AI Fundamentals"];

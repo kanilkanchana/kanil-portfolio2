@@ -1,4 +1,4 @@
-import { HERO_NAME, HERO_ROLE } from "@/constants/hero-constants";
+import { HERO_NAME, HERO_ROLE, FLIP_WORDS } from "@/constants/hero-constants";
 import { SKILL_CHIPS } from "@/constants/skills-constants";
 import { MY_PROJECTS } from "@/constants/projects-constants";
 import { EXPERIENCES } from "@/constants/experience-constants";
@@ -34,6 +34,7 @@ export type ContactMethod = {
 };
 
 export type CmsData = {
+  profileVersion?: number;
   name: string;
   photoUrl: string;
   email: string;
@@ -71,16 +72,17 @@ export type CmsData = {
 };
 
 export const DEFAULT_CMS: CmsData = {
+  profileVersion: 2,
   name: HERO_NAME,
   email: "kanilkanchana98@gmail.com",
   photoUrl: "/profile/kanil-profile.png",
   role: HERO_ROLE,
   prefix: "building",
-  lead: "Web Apps",
-  subtitle: "web & backend systems.",
-  availability: "Open to internship opportunities",
-  heroWords: ["Web Apps", "Backend", "REST APIs", "Laravel", "AI Systems", "Scalable APIs"],
-  meteorWords: ["PHP", "Python", "Laravel", "React", "Next.js", "JavaScript", "TypeScript", "SQL", "REST API", "Node.js", "HTML", "CSS", "Docker", "Git", "OpenCV", "AI"],
+  lead: "AI Tools",
+  subtitle: "From computer vision to backend APIs.",
+  availability: "Open to AI/ML, web and backend internships",
+  heroWords: FLIP_WORDS,
+  meteorWords: ["ML", "YOLO", "ONNX", "PHP", "Python", "Laravel", "React", "Next.js", "JavaScript", "TypeScript", "SQL", "REST API", "Node.js", "HTML", "CSS", "Docker", "Git", "OpenCV", "AI"],
   animation: {
     enabled: true,
     heroAutoFit: true,
@@ -154,12 +156,36 @@ export const DEFAULT_CMS: CmsData = {
     },
   ],
   about:
-    "I'm studying Computer Science with AI at NIBM and focus on practical web development, Laravel/PHP backends, databases and Python experiments.",
+    "I study Computer Science with AI at NIBM. I work on machine learning applications, computer vision and the backend systems that power web and mobile apps.",
 };
 
 export function normalizeCms(raw: unknown): CmsData {
   if (!raw || typeof raw !== "object") return DEFAULT_CMS;
-  const r = raw as Partial<CmsData>;
+  const r = { ...raw } as Partial<CmsData>;
+  // Upgrade the previous profile once. Subsequent editor saves keep all custom choices.
+  if (!r.profileVersion) {
+    if (r.role === "Web & Backend Developer") r.role = HERO_ROLE;
+    if (r.lead === "Web Apps") r.lead = DEFAULT_CMS.lead;
+    if (r.subtitle === "Reliable, scalable digital solutions." || r.subtitle === "web & backend systems.") r.subtitle = DEFAULT_CMS.subtitle;
+    if (r.availability === "Open to Web & Backend Internship Opportunities") r.availability = DEFAULT_CMS.availability;
+    if (r.about === "I'm studying Computer Science with AI at NIBM and focus on practical web development, Laravel/PHP backends, databases and Python experiments.") r.about = DEFAULT_CMS.about;
+    if (Array.isArray(r.heroWords)) r.heroWords = [...new Set([...FLIP_WORDS, ...r.heroWords])];
+    if (Array.isArray(r.meteorWords)) r.meteorWords = [...new Set(["ML","YOLO","ONNX",...r.meteorWords])];
+    if (Array.isArray(r.skills)) r.skills = [...new Set([...SKILL_CHIPS.slice(0,7), ...r.skills])];
+    if (Array.isArray(r.services)) {
+      const original = r.services;
+      const previous = original.find(s=>s.title==="Python & AI Experiments");
+      if (previous) {
+        const nextId = Math.max(...original.map(s=>s.id))+1;
+        r.services = [
+          {...SERVICES[3], id:previous.id, icon:previous.icon},
+          {...SERVICES[4], id:nextId},
+          ...original.filter(s=>s!==previous),
+          {...SERVICES[5], id:nextId+1},
+        ];
+      }
+    }
+  }
   return {
     ...DEFAULT_CMS,
     ...r,

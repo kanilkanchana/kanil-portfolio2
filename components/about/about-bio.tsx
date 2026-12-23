@@ -14,8 +14,8 @@ export const AboutBio:FC = () => {
     <img src={cms.photoUrl || "/profile/kanil-profile.png"} alt="Kanil Kanchana" className="block w-full h-full object-contain object-center" width={220} height={260} />
    </div>
    <div className="min-w-0"><p className="text-base leading-relaxed text-neutral-300 md:text-lg">{cms.about}</p>
-   <p className="mt-4 leading-relaxed text-neutral-400">I build and explore projects with <span className="text-white">Laravel, PHP, SQLite and Python</span>. My recent work includes a POS and repair management application and palm-line image processing in JupyterLab.</p>
-   <p className="mt-4 text-aqua font-medium">Currently looking for a web development / backend / AI internship.</p></div>
+   <p className="mt-4 leading-relaxed text-neutral-400">In <span className="text-white">VehicleAI</span>, I used YOLO and ONNX to detect and count vehicles in browser video. I also use Python to trace palm lines in images and build business applications with Laravel and Node.js.</p>
+   <p className="mt-4 text-aqua font-medium">{cms.availability}</p></div>
   </div>
   <div className="mt-8 flex flex-wrap gap-3"><a href="#work" className="btn-primary">Explore projects →</a><a href="#contact" className="btn-ghost">Get in touch</a></div>
  </motion.div>;
