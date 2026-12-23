@@ -1,6 +1,7 @@
 "use client";
 
 import { useCms } from "@/components/portfolio/cms-context";
+import { EducationGallery } from "@/components/portfolio/education-gallery";
 import { Timeline } from "@/components/portfolio/timeline";
 
 export function Experiences() {
@@ -15,14 +16,11 @@ export function Experiences() {
             return (
               <article key={i} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-cyan-100/15 bg-[#09172b] shadow-xl">
                 <div className="relative grid aspect-[1.9] place-items-center overflow-hidden bg-gradient-to-br from-[#143653] to-[#090f22]">
-                  {photo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.campusPhoto} loading="lazy" alt={item.job+" campus"} className="absolute inset-0 size-full object-cover object-[50%_38%] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"/>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071428]/65 via-transparent to-transparent"/>
+                  {photo && <EducationGallery item={item}/>}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071428]/60 via-transparent to-transparent"/>
                   {item.logoUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.logoUrl} loading="lazy" alt={item.job+" logo"} className={photo?"absolute bottom-4 left-4 h-11 w-32 rounded-lg bg-white p-2 object-contain shadow-lg":"relative w-3/5 max-w-80 rounded-xl bg-white p-4 object-contain"}/>
+                    <img src={item.logoUrl} loading="lazy" alt={item.job+" logo"} className={photo?"absolute bottom-2 left-2 h-10 w-[32%] max-w-32 rounded-lg bg-white p-2 object-contain shadow-lg":"relative w-3/5 max-w-80 rounded-xl bg-white p-4 object-contain"}/>
                   )}
                   {!photo && !item.logoUrl && <span className="relative text-5xl font-bold text-cyan-100">{item.job.slice(0,2).toUpperCase()}</span>}
                 </div>
@@ -33,6 +31,7 @@ export function Experiences() {
                     <p className="mt-2 text-sm text-slate-300">{item.location}</p>
                   </div>
                   <p className="text-sm font-medium leading-snug text-slate-200 xl:max-w-44 xl:text-right">{item.title}</p>
+                  {item.description && <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300 xl:col-span-2">{item.description}</p>}
                   {item.contents.map((line,j)=>line && <p className="text-sm text-slate-300 xl:col-span-2" key={j}>{line}</p>)}
                 </div>
               </article>

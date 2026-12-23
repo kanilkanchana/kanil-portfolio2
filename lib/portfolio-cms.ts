@@ -1,4 +1,4 @@
-import { institutions, restoreTimeline } from "./education";
+import { institutions, restoreTimeline, schoolMedia, timelineMedia } from "./education";
 import { HERO_NAME, HERO_ROLE, FLIP_WORDS } from "@/constants/hero-constants";
 import { SKILL_CHIPS } from "@/constants/skills-constants";
 import { MY_PROJECTS } from "@/constants/projects-constants";
@@ -219,9 +219,9 @@ export function normalizeCms(raw: unknown): CmsData {
     certificates: Array.isArray(r.certificates)
       ? r.certificates
       : DEFAULT_CMS.certificates,
-    institutions: Array.isArray(r.institutions)?r.institutions:institutions,
+    institutions: Array.isArray(r.institutions)?r.institutions.map(schoolMedia):institutions,
     experiences: Array.isArray(r.experiences)
-      ? r.experiences
+      ? r.experiences.map(timelineMedia)
       : DEFAULT_CMS.experiences,
     socials: Array.isArray(r.socials) ? r.socials : DEFAULT_CMS.socials,
     contactMethods: Array.isArray(r.contactMethods)
