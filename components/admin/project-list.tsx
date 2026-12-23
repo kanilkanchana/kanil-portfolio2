@@ -1,6 +1,6 @@
 "use client";
 
-import { latestProject } from "@/lib/project-display";
+import { gallery, withImages, draft, latestProject } from "@/lib/project-display";
 import { useState } from "react";
 import type { Project } from "@/types/portfolio-types";
 
@@ -8,7 +8,10 @@ type Props = {
   projects: Project[];
   pending: boolean;
   change: (projects: Project[]) => void;
-  upload: (id: number, file: File) => void;
+  upload: (id: number, files: File[]) => void;
+  reports: Record<number,string[]>;
+  status: string;
+  save: () => void;
 };
 
 const input = "mt-1 block w-full rounded-xl border border-white/15 bg-slate-950/70 p-3 text-white focus:border-cyan-400";
@@ -22,7 +25,7 @@ function Thumbnail({ src }: { src: string }) {
   return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-14 w-20 shrink-0 rounded-lg object-cover" />;
 }
 
-export function ProjectList({ projects, pending, change, upload }: Props) {
+export function ProjectList({ projects, pending, change, upload, reports, status, save }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const latest = latestProject(projects);
   function add() {
@@ -42,6 +45,7 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
       {[...projects].reverse().map(p => {
         const edit = (values: Partial<Project>) =>
           change(projects.map(item => item.id === p.id ? { ...item, ...values } : item));
+        const images = gallery(p);
         const expanded = open === p.id;
         return (
           <section key={p.id} className="rounded-2xl border border-white/10 bg-white/5">
@@ -49,6 +53,7 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
               className="flex w-full items-center gap-3 rounded-2xl p-4 text-left hover:bg-white/5">
               <Thumbnail key={p.image} src={p.image.trim()} />
               <span className="min-w-0 flex-1">
+                {draft(p) && <span className={badge}>Draft · not published</span>}
                 {p.hidden && <span className="rounded-full bg-amber-300/10 px-3 py-1 text-xs text-amber-200">Hidden</span>}
                 {latest === p && <span className={badge}>Latest Project</span>}
                 <strong className="mt-1 block truncate">{p.title || "Untitled"}</strong>
@@ -60,20 +65,45 @@ export function ProjectList({ projects, pending, change, upload }: Props) {
               <label>Title<input className={input} value={p.title} onChange={e => edit({title:e.target.value})} /></label>
               <label>Category<input className={input} value={p.category} onChange={e => edit({category:e.target.value})} /></label>
               <label className="md:col-span-2">Project URL<input type="url" placeholder="https://" className={input} value={p.href} onChange={e => edit({href:e.target.value})} /></label>
-              <label>Upload image · JPG, PNG or WebP up to 5 MB
-                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={pending}
-                  className="mt-1 block w-full cursor-pointer rounded-xl border border-dashed border-cyan-300/40 p-2 file:mr-3 file:rounded-lg file:bg-cyan-300 file:px-3 file:py-1 file:text-slate-950"
-                  onChange={e => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file) upload(p.id, file);
-                  }} />
-              </label>
-              <label>Image URL · filled after upload<input className={input} disabled={pending} placeholder="https:// or /images/…" value={p.image} onChange={e => edit({image:e.target.value})} /></label>
+              <fieldset disabled={pending} className="min-w-0 space-y-3 rounded-2xl border border-cyan-300/20 bg-slate-950/40 p-4 md:col-span-2">
+                <legend className="px-2 font-semibold text-cyan-100">Project images</legend>
+                <label className="block">Add images · JPG, PNG or WebP · 5 MB each
+                  <input type="file" multiple accept="image/jpeg,image/png,image/webp"
+                    className="mt-2 block w-full rounded-xl border border-dashed border-cyan-300/40 p-2 file:mr-2 file:rounded-lg file:bg-cyan-300 file:px-3 file:py-2 file:text-slate-950"
+                    onChange={e=>{
+                      const files=Array.from(e.target.files ?? []);
+                      e.target.value="";
+                      upload(p.id,files);
+                    }}/>
+                </label>
+                <div role="status" className="space-y-1 break-words">
+                  {reports[p.id]?.map((message,i)=><p key={i} className={message.startsWith("✓")?"text-emerald-300":message.startsWith("⚠")?"text-rose-300":"text-cyan-200"}>{message}</p>)}
+                  <p className={status.startsWith("Save failed")?"text-rose-300":status.startsWith("✓")?"text-emerald-300":"text-cyan-200"}>{status}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button className="rounded-xl bg-cyan-300 px-4 py-2 font-bold text-slate-950 disabled:opacity-50" onClick={save}>{pending?"Working…":"Save changes"}</button>
+                  <button className="rounded-xl border border-white/20 px-4 py-2" onClick={()=>edit(withImages([...images,{url:""}]))}>+ Image URL</button>
+                </div>
+                <p className="text-xs text-slate-400">The first visible image is the cover. Uploads are added to the gallery.</p>
+                {images.map((img,i)=>{
+                  const update=(values:Partial<typeof img>)=>edit(withImages(images.map((x,j)=>i===j?{...x,...values}:x)));
+                  return <div key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+                    <Thumbnail key={img.url} src={img.url.trim()}/>
+                    <label className="min-w-0 flex-1 basis-44">Image {i+1} · {img.hidden?"Hidden":img.url.trim()?"Visible":"Enter URL"}
+                      <input className={input} type="url" placeholder="https:// or /images/…" value={img.url} onChange={e=>update({url:e.target.value})}/>
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      <button className="rounded-lg bg-cyan-300/10 px-3 py-2 text-cyan-200" onClick={()=>update({hidden:!img.hidden})}>{img.hidden?"Show":"Hide"}</button>
+                      {i>0 && img.url.trim() && <button className="rounded-lg bg-white/10 px-3 py-2" onClick={()=>edit(withImages([{...img,hidden:false},...images.filter((_,j)=>i!==j)]))}>Make cover</button>}
+                      <button className="rounded-lg bg-rose-400/10 px-3 py-2 text-rose-200" onClick={()=>{if(confirm("Remove Image "+(i+1)+" from this project?"))edit(withImages(images.filter((_,j)=>i!==j)))}}>Remove</button>
+                    </div>
+                  </div>;
+                })}
+              </fieldset>
               <label className="md:col-span-2">Description<textarea className={input} rows={3} value={p.description} onChange={e => edit({description:e.target.value})} /></label>
               <label className="md:col-span-2">Details (one per line)<textarea className={input} rows={4} value={p.subDescription.join("\n")} onChange={e => edit({subDescription:e.target.value.split("\n")})} /></label>
               <div className="flex flex-wrap gap-3 border-t border-white/10 pt-4 md:col-span-2">
-                <button type="button" disabled={pending || p.hidden} aria-pressed={!!p.latest}
+                <button type="button" disabled={pending || p.hidden || draft(p)} aria-pressed={!!p.latest}
                   className="rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-4 py-2.5 font-semibold text-cyan-200 hover:bg-cyan-400/20 disabled:opacity-50"
                   onClick={() => change(projects.map(item => ({...item, latest: item === p && !p.latest})))}>
                   {p.latest ? "★ Use automatic latest" : "☆ Show as Latest"}

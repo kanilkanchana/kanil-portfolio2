@@ -1,7 +1,7 @@
 "use client";
 
 import { type FC, type MouseEvent } from "react";
-import Image from "next/image";
+import { Gallery } from "./gallery";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { TILT_RANGE, TILT_SPRING } from "@/constants/projects-constants";
 import { formatCounter, padIndex } from "@/helpers/format-helpers";
@@ -59,14 +59,7 @@ export const ProjectPreview: FC<ProjectPreviewProps> = ({
 
           {!project.image && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 pointer-events-none"><span className="text-aqua/40 tracking-[0.4em] text-xs uppercase">{project.category}</span><span className="text-white/80 font-black text-5xl md:text-7xl tracking-tight text-center px-4">{project.id===1?"{ API }":project.id===2?"AI / CV":"WEB"}</span><span className="text-neutral-300/50 text-xs tracking-[0.4em] uppercase">Kanil • Portfolio Work</span></div>}
           {project.image ? (
-            <Image
-              src={project.image}
-              unoptimized
-              alt={`${project.title} homepage`}
-              fill
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="pointer-events-none select-none object-cover object-top"
-            />
+            <Gallery project={project} playing={showPreview}/>
           ) : (
             showPreview && project.href && (
               <iframe

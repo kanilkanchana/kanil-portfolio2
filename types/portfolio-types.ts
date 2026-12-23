@@ -7,6 +7,7 @@ export interface ProjectTag {
 }
 
 export interface Project {
+  images?: { url: string; hidden?: boolean }[];
   hidden?: boolean;
   latest?: boolean;
   id: number;

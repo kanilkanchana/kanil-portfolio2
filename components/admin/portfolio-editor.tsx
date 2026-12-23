@@ -1,4 +1,6 @@
 "use client";
+import { uploadImage } from './upload-images';
+import { gallery, withImages } from '@/lib/project-display';
 import { ProjectList } from './project-list';
 import {useState, useTransition, type ReactNode} from 'react';
 import {type CmsData} from '@/lib/portfolio-cms';
@@ -13,29 +15,53 @@ const inp='w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2.5 
 const btn='rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm hover:bg-white/10';
 export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  const [d,setD]=useState<CmsData>(initial); const [tab,setTab]=useState<Tab>('Hero & Animation');
- const [pending,start]=useTransition(); const [status,setStatus]=useState(''); const [asset,setAsset]=useState('');
+ const [transitionPending,start]=useTransition(); const [status,setStatus]=useState(''); const [asset,setAsset]=useState('');
  const patch=(partial:Partial<CmsData>)=>setD(old=>({...old,...partial}));
  const field=(key:keyof Pick<CmsData,'name'|'role'|'prefix'|'subtitle'|'availability'|'about'>,title:string)=>
  <Field label={title}><input className={inp} value={d[key]} onChange={e=>patch({[key]:e.target.value})}/></Field>;
- const save=()=>start(async()=>{setStatus('Saving…');try{const r=await savePortfolio(d);setStatus(r.ok?'Saved to public portfolio ✓':`Save failed: ${r.error}`);}catch(e){setStatus('Save failed — check your network or Supabase setup.');}});
- const uploadProject = (id:number, file:File) => {
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type) || !file.size || file.size>5*1024*1024) {
-     setStatus('Choose a JPG, PNG or WebP image up to 5 MB.');
-     return;
-   }
-   setStatus('Uploading project image…');
+ const [busy,setBusy]=useState(false);
+ const pending=transitionPending || busy;
+ const [reports,setReports]=useState<Record<number,string[]>>({});
+ const [saved,setSaved]=useState(initial);
+ const save=()=>{
+   if(busy || pending)return;
+   setStatus('Saving…');
    start(async()=>{
-     const form=new FormData();
-     form.set('file',file);
-     try {
-       const {ok,url,error}=await uploadPortfolioAsset(form);
-       if(!ok || !url){setStatus('Upload failed: '+(error || 'No image URL returned')); return;}
-       setD(prev=>({...prev,projects:prev.projects.map(p=>p.id===id?{...p,image:url}:p)}));
-       setStatus('Image uploaded. Click Save changes to publish.');
-     } catch {
-       setStatus('Image upload failed. Check your connection and portfolio-media storage.');
-     }
+     try{
+       const result=await savePortfolio(d);
+       if(!result.ok){setStatus('Save failed: '+result.error);return;}
+       setSaved(d);
+       setStatus('✓ Changes saved to the portfolio.');
+     }catch{setStatus('Save failed. Check your connection and try again.');}
    });
+ };
+ const uploadProject = async(id:number, files:File[]) => {
+   if(!files.length || busy || pending)return;
+   setBusy(true);
+   setStatus('Uploading images…');
+   const messages=files.map(f=>'Waiting · '+f.name);
+   const report=(i:number,s:string)=>{
+     messages[i]=s;
+     setReports(old=>({...old,[id]:[...messages]}));
+   };
+   let success=0;
+   try {
+     for(const [i,file] of files.entries()){
+       report(i,'Uploading '+(i+1)+' of '+files.length+' · '+file.name);
+       try{
+         const url=await uploadImage(file);
+         setD(old=>({...old,projects:old.projects.map(p=>p.id===id ?
+           {...p,...withImages([...gallery(p),{url}])}:p)}));
+         success++;
+         report(i,'✓ Upload successful · '+file.name);
+       }catch(err){
+         report(i,'⚠ '+file.name+' · '+(err instanceof Error ? err.message : 'Upload failed'));
+       }
+     }
+   }finally{
+     setStatus(success+' of '+files.length+' uploaded. '+(success?'Click Save changes to publish.':'Check the image errors below.'));
+     setBusy(false);
+   }
  };
  const uploadCertificate=(file:File|null,id:string)=>{if(!file)return;start(async()=>{setStatus('Uploading certificate image…');const form=new FormData();form.set('file',file);try{const result=await uploadPortfolioAsset(form);if(!result.ok||!result.url){setStatus(`Upload failed: ${result.error}`);return;}setD(prev=>({...prev,certificates:prev.certificates.map(c=>c.id===id?{...c,imageUrl:result.url}:c)}));setStatus('Image uploaded. Click Save changes to publish the certificate.');}catch{setStatus('Certificate image upload failed');}})};
  const upload=(file:File|null)=>{if(!file)return; start(async()=>{setStatus('Uploading…');const f=new FormData();f.set('file',file);try{const r=await uploadPortfolioAsset(f);if(r.ok){setAsset(r.url||'');setStatus('Uploaded ✓ — copy the URL to the relevant field.');}else setStatus(`Upload failed: ${r.error}`);}catch{setStatus('Upload failed');}})};
@@ -92,7 +118,7 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  {tab==='Projects'&&<>
    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-300/20 bg-cyan-300/5 p-4">
      <div><h3 className="font-semibold">Website project layout</h3>
-       <p className="mt-1 text-sm text-slate-400">{d.projectsV2 ? 'V2 · Auto showcase · 8 seconds' : 'V1 · Slides with Skip Projects'}</p>
+       <p className="mt-1 text-sm text-slate-400">{d.projectsV2 ? 'V2 · Auto showcase · 8s minimum' : 'V1 · Slides with Skip Projects'}</p>
      </div>
      <button type="button" role="switch" aria-label="Use V2 automatic showcase" aria-checked={!!d.projectsV2} disabled={pending}
        onClick={()=>patch({projectsV2:!d.projectsV2})}
@@ -102,7 +128,7 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
          <span className={'block size-4 rounded-full bg-white transition-transform '+(d.projectsV2?'translate-x-4':'')} />
        </span>
      </button>
-   </div><p role="status" className="mb-3 text-sm text-cyan-200">{status}</p><ProjectList projects={d.projects} change={projects=>patch({projects})} pending={pending} upload={uploadProject}/></>}
+   </div><p role="status" className="mb-3 text-sm text-cyan-200">{status}</p><ProjectList reports={reports} status={status} save={save} projects={d.projects} change={projects=>{patch({projects});setStatus('Unsaved changes · Save changes to publish.')}} pending={pending} upload={uploadProject}/></>}
  {tab==='Services'&&<><div className="space-y-4">{d.services.map((s,i)=><section key={s.id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><b>Specialty {i+1}</b><button className="text-rose-300" onClick={()=>patch({services:d.services.filter((_,j)=>j!==i)})}>Remove</button></div>{(['title','description','icon'] as const).map(k=><Field key={k} label={k}><input className={inp} value={s[k]} onChange={e=>patch({services:d.services.map((v,j)=>j===i?{...v,[k]:e.target.value}:v)})}/></Field>)}<Field label="Bullets (one per line)"><textarea className={inp} value={s.bullets.join('\n')} onChange={e=>patch({services:d.services.map((v,j)=>j===i?{...v,bullets:e.target.value.split('\n')}:v)})}/></Field></section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({services:[...d.services,{id:Date.now(),title:'New Specialty',description:'',icon:'/assets/logos/javascript.svg',bullets:[]}]})}>+ Add Specialty</button></>}
  {tab==='Experience & Education'&&<><p className="mb-5 text-slate-400">Edit your education and experience timeline.</p><div className="space-y-4">{d.experiences.map((e,i)=><section key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><h3>Timeline entry {i+1}</h3><button className="text-rose-300" onClick={()=>patch({experiences:d.experiences.filter((_,j)=>j!==i)})}>Remove</button></div><div className="grid gap-3 md:grid-cols-2">{(['title','job','date'] as const).map(k=><Field key={k} label={k}><input className={inp} value={e[k]} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,[k]:ev.target.value}:v)})}/></Field>)}</div><Field label="Description (one per line)"><textarea rows={3} className={inp} value={e.contents.join('\n')} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,contents:ev.target.value.split('\n')}:v)})}/></Field></section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({experiences:[...d.experiences,{title:'New qualification',job:'',date:'',contents:[]}]})}>+ Add timeline entry</button></>}
  {tab==='Certificates'&&<><p className="mb-5 text-slate-400">Certificates display in a new public section. Add a credential link or upload a JPG/PNG/PDF under Media.</p><div className="space-y-4">{d.certificates.map((c,i)=><section key={c.id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><b>Certificate {i+1}</b><button className="text-rose-300" onClick={()=>patch({certificates:d.certificates.filter((_,j)=>j!==i)})}>Remove</button></div><div className="grid gap-3 md:grid-cols-2">{(['title','issuer','year','url'] as const).map(k=><Field key={k} label={k}><input className={inp} value={c[k]} onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,[k]:e.target.value}:v)})}/></Field>)}</div><Field label="Description"><textarea className={inp} value={c.description} onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,description:e.target.value}:v)})}/></Field><div className="mt-4 grid gap-4 md:grid-cols-2"><Field label="Certificate photo URL"><input className={inp} value={c.imageUrl||''} placeholder="Upload a photo or paste an image URL" onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,imageUrl:e.target.value}:v)})}/></Field><Field label="Upload photo (JPG, PNG, WebP · max 5 MB)"><input className="rounded-lg border border-dashed border-cyan-400/30 p-3 text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>uploadCertificate(e.target.files?.[0]||null,c.id)}/></Field></div>{c.imageUrl&&<img src={c.imageUrl} alt={`Preview of ${c.title}`} className="mt-4 h-44 w-full rounded-xl border border-white/10 bg-black/20 object-contain" />}</section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({certificates:[...d.certificates,{id:freshId(),title:'New Certificate',issuer:'',year:'',url:'',imageUrl:'',description:''}]})}>+ Add Certificate</button></>}
@@ -128,7 +154,7 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
 </div>}
  {tab==='Media'&&<div className="space-y-5"><p className="text-slate-300">Upload an image or certificate PDF (up to 5 MB). The Supabase <code>portfolio-media</code> bucket must be configured first. Your current portrait stays untouched.</p><input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={e=>upload(e.target.files?.[0]||null)} className="block w-full rounded-xl border border-dashed border-cyan-300/30 p-6"/>{asset&&<div className="break-all rounded-xl bg-cyan-300/10 p-4"><p className="mb-2 text-sm">Uploaded URL — paste into a project image or certificate URL field:</p><input className={inp} value={asset} readOnly onFocus={e=>e.target.select()}/></div>}</div>}
  <div role="status" aria-live="polite" className="mt-8 text-sm text-cyan-200">{status||'Changes are only published after clicking Save changes.'}</div>
- <div className="mt-6 flex gap-3"><button disabled={pending} onClick={save} className="rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950">Save changes</button><button disabled={pending} className={btn} onClick={()=>{if(confirm('Discard unsaved edits?'))setD(initial)}}>Discard edits</button></div>
+ <div className="mt-6 flex gap-3"><button disabled={pending} onClick={save} className="rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950">Save changes</button><button disabled={pending} className={btn} onClick={()=>{if(confirm('Discard unsaved edits?')){setD(saved);setReports({});setStatus('Unsaved changes discarded.')}}}>Discard edits</button></div>
  </main></div></div>;
 };
 

@@ -26,7 +26,7 @@ export const ProjectSummary: FC<ProjectSummaryProps> = ({
     >
       {project.latest && (
         <span className="mb-3 block w-fit rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-200 normal-case">
-          Latest Project
+          <span className="mr-2 inline-block size-2 rounded-full bg-cyan-200 shadow-[0_0_10px_#22d3ee] motion-safe:animate-pulse"/>Latest Project
         </span>
       )}
       {formatCounter(index, total)} · {project.category}
