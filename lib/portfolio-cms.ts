@@ -64,12 +64,15 @@ export type CmsData = {
   projectsV2?: boolean;
   projects: Project[];
   services: Service[];
+  education: Experience[];
   experiences: Experience[];
   certificates: Certificate[];
   socials: { label: string; url: string }[];
   contactMethods: ContactMethod[];
   about: string;
 };
+
+const isEducation=(e:Experience)=>/\b(HND|BSc|MSc|Certificate|Diploma|School|College|University|Secondary education|Vocational Training|Ordinary Level|Advanced Level|NIBM)\b/i.test(e.title+" "+e.job);
 
 export const DEFAULT_CMS: CmsData = {
   profileVersion: 2,
@@ -101,7 +104,8 @@ export const DEFAULT_CMS: CmsData = {
   skills: SKILL_CHIPS,
   projects: MY_PROJECTS,
   services: SERVICES,
-  experiences: EXPERIENCES,
+  education: EXPERIENCES.filter(isEducation),
+  experiences: EXPERIENCES.filter(e=>!isEducation(e)),
   certificates: [
     {
       id: "cert-1",
@@ -163,6 +167,10 @@ export function normalizeCms(raw: unknown): CmsData {
   if (!raw || typeof raw !== "object") return DEFAULT_CMS;
   const r = { ...raw } as Partial<CmsData>;
   // Upgrade the previous profile once. Subsequent editor saves keep all custom choices.
+  if (!Array.isArray(r.education) && Array.isArray(r.experiences)) {
+    r.education=r.experiences.filter(isEducation);
+    r.experiences=r.experiences.filter(e=>!isEducation(e));
+  }
   if (!r.profileVersion) {
     if (r.role === "Web & Backend Developer") r.role = HERO_ROLE;
     if (r.lead === "Web Apps") r.lead = DEFAULT_CMS.lead;
@@ -205,6 +213,7 @@ export function normalizeCms(raw: unknown): CmsData {
     certificates: Array.isArray(r.certificates)
       ? r.certificates
       : DEFAULT_CMS.certificates,
+    education: Array.isArray(r.education)?r.education:DEFAULT_CMS.education,
     experiences: Array.isArray(r.experiences)
       ? r.experiences
       : DEFAULT_CMS.experiences,

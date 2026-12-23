@@ -1,14 +1,15 @@
 "use client";
 import { uploadImage } from './upload-images';
 import { gallery, withImages } from '@/lib/project-display';
+import { EducationLogos } from "./education-logos";
 import { ProjectList } from './project-list';
 import {useState, useTransition, type ReactNode} from 'react';
 import {type CmsData} from '@/lib/portfolio-cms';
 import {savePortfolio,uploadPortfolioAsset} from '@/app/admin/content/actions';
 import { signOut } from '@/app/admin/login/actions';
 
-type Tab='Hero & Animation'|'Skills'|'Projects'|'Services'|'Experience & Education'|'Certificates'|'About & Contact'|'Media';
-const TABS:Tab[]=['Hero & Animation','Skills','Projects','Services','Experience & Education','Certificates','About & Contact','Media'];
+type Tab='Hero & Animation'|'Skills'|'Projects'|'Services'|'Experience'|'Education'|'Certificates'|'About & Contact'|'Media';
+const TABS:Tab[]=['Hero & Animation','Skills','Projects','Services','Experience','Education','Certificates','About & Contact','Media'];
 const freshId=()=>Math.random().toString(36).slice(2,10);
 const Field=({label,children}:{label:string;children:ReactNode})=><label className="flex flex-col gap-1.5 text-sm text-slate-300"><span>{label}</span>{children}</label>;
 const inp='w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2.5 text-white outline-none focus:border-cyan-400';
@@ -130,7 +131,35 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
      </button>
    </div><p role="status" className="mb-3 text-sm text-cyan-200">{status}</p><ProjectList reports={reports} status={status} save={save} projects={d.projects} change={projects=>{patch({projects});setStatus('Unsaved changes · Save changes to publish.')}} pending={pending} upload={uploadProject}/></>}
  {tab==='Services'&&<><div className="space-y-4">{d.services.map((s,i)=><section key={s.id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><b>Specialty {i+1}</b><button className="text-rose-300" onClick={()=>patch({services:d.services.filter((_,j)=>j!==i)})}>Remove</button></div>{(['title','description','icon'] as const).map(k=><Field key={k} label={k}><input className={inp} value={s[k]} onChange={e=>patch({services:d.services.map((v,j)=>j===i?{...v,[k]:e.target.value}:v)})}/></Field>)}<Field label="Bullets (one per line)"><textarea className={inp} value={s.bullets.join('\n')} onChange={e=>patch({services:d.services.map((v,j)=>j===i?{...v,bullets:e.target.value.split('\n')}:v)})}/></Field></section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({services:[...d.services,{id:Date.now(),title:'New Specialty',description:'',icon:'/assets/logos/javascript.svg',bullets:[]}]})}>+ Add Specialty</button></>}
- {tab==='Experience & Education'&&<><p className="mb-5 text-slate-400">Edit your education and experience timeline.</p><div className="space-y-4">{d.experiences.map((e,i)=><section key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><h3>Timeline entry {i+1}</h3><button className="text-rose-300" onClick={()=>patch({experiences:d.experiences.filter((_,j)=>j!==i)})}>Remove</button></div><div className="grid gap-3 md:grid-cols-2">{(['title','job','date'] as const).map(k=><Field key={k} label={k}><input className={inp} value={e[k]} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,[k]:ev.target.value}:v)})}/></Field>)}</div><Field label="Description (one per line)"><textarea rows={3} className={inp} value={e.contents.join('\n')} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,contents:ev.target.value.split('\n')}:v)})}/></Field></section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({experiences:[...d.experiences,{title:'New qualification',job:'',date:'',contents:[]}]})}>+ Add timeline entry</button></>}
+  {tab==='Education'&&<>
+   <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+     <p className="text-sm text-slate-300">Schools, training centres and university programmes</p>
+     <button className={btn} disabled={pending} onClick={()=>patch({education:[{title:"",job:"",date:"",contents:[],hidden:true},...d.education]})}>+ Add education</button>
+   </div>
+   <div className="space-y-5">{d.education.map((e,i)=>{
+     const update=(fields:Partial<typeof e>)=>setD(old=>({...old,education:old.education.map((v,j)=>i===j?{...v,...fields}:v)}));
+     return <section key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+       <div className="mb-4 flex flex-wrap items-center gap-3">
+         <h3 className="mr-auto font-semibold">{e.job||"New education"}</h3>
+         <span className={e.hidden?"text-amber-200":"text-emerald-200"}>{e.hidden?"Hidden":"Visible"}</span>
+         <button className={btn} disabled={pending || (!!e.hidden && (!e.title.trim() || !e.job.trim()))} onClick={()=>update({hidden:!e.hidden})}>{e.hidden?"Show":"Hide"}</button>
+         <button disabled={pending} className="text-rose-300" onClick={()=>{if(confirm("Remove this education entry? Save changes to publish."))patch({education:d.education.filter((_,j)=>i!==j)})}}>Remove</button>
+       </div>
+       {e.hidden && <p className="mb-3 text-xs text-amber-200">Enter institution and qualification, then choose Show to publish.</p>}
+       <div className="grid gap-3 md:grid-cols-2">
+         <Field label="School / campus name and town"><input className={inp} value={e.job} onChange={ev=>update({job:ev.target.value})}/></Field>
+         <Field label="Qualification / programme"><input className={inp} value={e.title} onChange={ev=>update({title:ev.target.value})}/></Field>
+         <Field label="Dates / status"><input className={inp} value={e.date} onChange={ev=>update({date:ev.target.value})}/></Field>
+         <Field label="Display"><select className={inp} value={e.showPhoto?"both":"logos"} onChange={ev=>update({showPhoto:ev.target.value==="both"})}>
+           <option value="logos">Logo only</option><option value="both">Logo + school or university photo</option>
+         </select></Field>
+       </div>
+       <EducationLogos item={e} busy={pending} setBusy={setBusy} change={update}/>
+       <Field label="Details (one per line)"><textarea rows={3} className={inp} value={e.contents.join("\n")} onChange={ev=>update({contents:ev.target.value.split("\n")})}/></Field>
+     </section>
+   })}</div>
+ </>}
+ {tab==='Experience'&&<><p className="mb-5 text-slate-400">Edit your work experience timeline.</p><div className="space-y-4">{d.experiences.map((e,i)=><section key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><h3>Timeline entry {i+1}</h3><button disabled={pending} className="text-rose-300" onClick={()=>patch({experiences:d.experiences.filter((_,j)=>j!==i)})}>Remove</button></div><div className="grid gap-3 md:grid-cols-2">{(['title','job','date'] as const).map(k=><Field key={k} label={k}><input className={inp} value={e[k]} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,[k]:ev.target.value}:v)})}/></Field>)}</div><Field label="Description (one per line)"><textarea rows={3} className={inp} value={e.contents.join('\n')} onChange={ev=>patch({experiences:d.experiences.map((v,j)=>j===i?{...v,contents:ev.target.value.split('\n')}:v)})}/></Field></section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({experiences:[...d.experiences,{title:'New experience',job:'',date:'',contents:[]}]})}>+ Add timeline entry</button></>}
  {tab==='Certificates'&&<><p className="mb-5 text-slate-400">Certificates display in a new public section. Add a credential link or upload a JPG/PNG/PDF under Media.</p><div className="space-y-4">{d.certificates.map((c,i)=><section key={c.id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="flex justify-between"><b>Certificate {i+1}</b><button className="text-rose-300" onClick={()=>patch({certificates:d.certificates.filter((_,j)=>j!==i)})}>Remove</button></div><div className="grid gap-3 md:grid-cols-2">{(['title','issuer','year','url'] as const).map(k=><Field key={k} label={k}><input className={inp} value={c[k]} onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,[k]:e.target.value}:v)})}/></Field>)}</div><Field label="Description"><textarea className={inp} value={c.description} onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,description:e.target.value}:v)})}/></Field><div className="mt-4 grid gap-4 md:grid-cols-2"><Field label="Certificate photo URL"><input className={inp} value={c.imageUrl||''} placeholder="Upload a photo or paste an image URL" onChange={e=>patch({certificates:d.certificates.map((v,j)=>j===i?{...v,imageUrl:e.target.value}:v)})}/></Field><Field label="Upload photo (JPG, PNG, WebP · max 5 MB)"><input className="rounded-lg border border-dashed border-cyan-400/30 p-3 text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>uploadCertificate(e.target.files?.[0]||null,c.id)}/></Field></div>{c.imageUrl&&<img src={c.imageUrl} alt={`Preview of ${c.title}`} className="mt-4 h-44 w-full rounded-xl border border-white/10 bg-black/20 object-contain" />}</section>)}</div><button className={`${btn} mt-5`} onClick={()=>patch({certificates:[...d.certificates,{id:freshId(),title:'New Certificate',issuer:'',year:'',url:'',imageUrl:'',description:''}]})}>+ Add Certificate</button></>}
  {tab==='About & Contact'&&<div className="space-y-6">
   <Field label="About biography"><textarea rows={5} className={inp} value={d.about} onChange={e=>patch({about:e.target.value})}/></Field>

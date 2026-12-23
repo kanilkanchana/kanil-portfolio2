@@ -20,9 +20,9 @@ export const ContactForm: FC = () => {
 
       <motion.div
         {...revealProps(0.1)}
-        className="glass gradient-border relative overflow-hidden p-7 md:p-10 lg:col-span-7"
+        className="relative min-w-0"
       >
-        <div className="relative mb-7">
+        <div className="relative mb-5">
           <p className="text-eyebrow">Contact Me</p>
           <h3 className="mt-1 text-xl font-bold md:text-2xl">Send me a message</h3>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-400">

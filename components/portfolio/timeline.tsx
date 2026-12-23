@@ -17,7 +17,7 @@ const TimelineItem: FC<{ item: Experience; index: number }> = ({
       initial={{ opacity: 0, y: 60 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.7, delay: index * 0.05, ease: "easeOut" }}
-      className="flex justify-start pt-10 md:pt-40 md:gap-10"
+      className="flex justify-start pt-10 md:pt-20 md:gap-10"
     >
       <div className="sticky z-40 flex flex-col items-center self-start max-w-xs md:flex-row top-40 lg:max-w-sm md:w-full">
         <div className="absolute flex items-center justify-center w-10 h-10 rounded-full -left-[15px] bg-midnight">
@@ -34,7 +34,7 @@ const TimelineItem: FC<{ item: Experience; index: number }> = ({
           <h3 className="text-xl md:text-2xl text-neutral-500">{item.job}</h3>
         </div>
       </div>
-      <div className="relative w-full pl-20 pr-4 md:pl-4">
+      <div className="relative w-full min-w-0 pl-10 pr-4 md:pl-4">
         <div className="block mb-4 text-2xl font-bold text-left text-neutral-300 md:hidden">
           <h3 className="text-gradient text-base mb-1">{item.date}</h3>
           <h3 className="text-xl">{item.title}</h3>
@@ -68,11 +68,12 @@ export const Timeline: FC<TimelineProps> = ({ data }) => {
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
-    if (ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      setHeight(rect.height);
-    }
-  }, [ref]);
+    const el=ref.current;
+    if(!el)return;
+    const observer=new ResizeObserver(()=>setHeight(el.offsetHeight));
+    observer.observe(el);
+    return ()=>observer.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -108,7 +109,7 @@ export const Timeline: FC<TimelineProps> = ({ data }) => {
         transition={{ duration: 0.7, delay: 0.05 }}
         className="text-heading mt-3 max-w-3xl"
       >
-        A track record of <span className="text-gradient">shipping & leading.</span>
+        Practical <span className="text-gradient">experience.</span>
       </motion.h2>
 
       <div ref={ref} className="relative pb-20 mt-8">

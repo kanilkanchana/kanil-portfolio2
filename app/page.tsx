@@ -53,5 +53,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await loadCms();
-  return <HomePage data={{ ...data, projects: publicProjects(data.projects) }} />;
+  return <HomePage data={{ ...data, education: data.education.filter(e=>!e.hidden).map(e=>e.showPhoto?e:{...e,campusPhoto:undefined}), projects: publicProjects(data.projects) }} />;
 }
