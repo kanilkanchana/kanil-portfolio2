@@ -23,8 +23,8 @@ export function StudioPreview({d,area,select}:{d:CmsData;area:Scene;select:(s:Sc
         <button key={key} aria-pressed={key===area} onClick={()=>select(key)}>{key==="heroScene"?"Hero":"About"}</button>)}</div>
       <small style={{color:preset?.id==="arctic"?"white":hue}}>LIVE {hero?"HERO":"ABOUT"} PREVIEW</small>
       <div className="studio-copy">
-        {hero?<><strong><LokiTitle words={[d.name||" "]} enabled={a.nameEnabled} fontWeight={a.fontWeight} rhythm={a.nameRhythm} fontLoop={a.nameFontLoop} wordCycle={false}/></strong>
-          <div>{d.role} {d.prefix} <LokiTitle {...a} autoFit={a.heroAutoFit} words={d.heroWords} className="text-white"/></div>
+        {hero?<><strong><LokiTitle livePreview words={[d.name||" "]} enabled={a.nameEnabled} fontWeight={a.fontWeight} rhythm={a.nameRhythm} fontLoop={a.nameFontLoop} wordCycle={false}/></strong>
+          <div>{d.role} {d.prefix} <LokiTitle livePreview {...a} autoFit={a.heroAutoFit} words={d.heroWords} className="text-white"/></div>
           <p>{d.subtitle}</p>{d.availability&&<em>{d.availability}</em>}</>:
           <><strong>About {d.name}</strong><p className="line-clamp-3">{d.about}</p>
           <p className="mt-2 text-cyan-200">{d.skills.slice(0,4).join(" · ")}</p></>}

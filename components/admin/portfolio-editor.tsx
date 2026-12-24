@@ -123,9 +123,20 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
   </div>
 
   <div className="grid gap-4 md:grid-cols-2">
-    <div className="md:col-span-2"><h3 className="mb-3 font-semibold">Motion preview</h3><div className="studio-strip flex flex-wrap items-center justify-between gap-4">
-      <div><small>HERO WORDS</small><div className="text-2xl text-cyan-200"><LokiTitle {...d.animation} autoFit={d.animation.heroAutoFit} words={d.heroWords}/></div></div>
-      <div><small>PROFILE NAME</small><div className="text-xl"><LokiTitle words={[d.name]} enabled={d.animation.nameEnabled} rhythm={d.animation.nameRhythm} fontWeight={d.animation.fontWeight} wordCycle={false} fontLoop={d.animation.nameFontLoop}/></div></div>
+    <div className="md:col-span-2"><h3 className="mb-3 font-semibold">Motion preview</h3><div className="motion-sample">
+      <div><small>HERO WORDS</small><div className="text-2xl text-cyan-200"><LokiTitle livePreview {...d.animation} autoFit={d.animation.heroAutoFit} words={d.heroWords}/></div></div>
+      <div><small>PROFILE NAME</small><div className="text-xl"><LokiTitle livePreview words={[d.name]} enabled={d.animation.nameEnabled} rhythm={d.animation.nameRhythm} fontWeight={d.animation.fontWeight} wordCycle={false} fontLoop={d.animation.nameFontLoop}/></div></div>
+    <div className="motion-readout" aria-live="polite">
+       <span>Morph <b>{d.animation.duration}s</b></span>
+       <span>Hold <b>{d.animation.holdDuration}s</b></span>
+       <span>Shuffle <b>{d.animation.rhythm}ms</b></span>
+       <span>Weight <b>{d.animation.fontWeight}</b></span>
+       <span>Name <b>{d.animation.nameRhythm}ms</b></span>
+    </div>
+    {(!d.animation.enabled || !d.animation.wordCycle || d.heroWords.filter(w=>w.trim()).length<2) &&
+      <p className="text-xs text-amber-200">To preview word timing, enable hero morph and auto-change with at least two words.</p>}
+    {(!d.animation.nameEnabled || !d.animation.nameFontLoop) && <p className="text-xs text-amber-200">Turn on both name animation switches to preview name speed.</p>}
+    {!d.animation.fontLoop && <p className="text-xs text-amber-200">Enable font shuffle to preview shuffle rhythm.</p>}
     </div></div>
     <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.enabled} onChange={e=>{setArea("heroScene");patch({animation:{...d.animation,enabled:e.target.checked}})}}/> Enable hero morph effect</label>
     <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.heroAutoFit} onChange={e=>patch({animation:{...d.animation,heroAutoFit:e.target.checked}})}/> Auto-fit long hero words inside the text column</label>

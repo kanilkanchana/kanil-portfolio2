@@ -35,6 +35,7 @@ type Props = {
   fontLoop?: boolean;
   letterMorph?: boolean;
   autoFit?: boolean;
+  livePreview?: boolean;
 };
 
 type MorphSlot = {
@@ -163,6 +164,7 @@ const DirectWordMorph: FC<{
   fontLoop: boolean;
   letterMorph: boolean;
   autoFit: boolean;
+  livePreview: boolean;
 }> = ({
   words,
   className,
@@ -175,7 +177,9 @@ const DirectWordMorph: FC<{
   fontLoop,
   letterMorph,
   autoFit,
+  livePreview,
 }) => {
+  const firstTransition = useRef(true);
   const [index, setIndex] = useState(0);
   const currentWord = words[index % words.length] || "Web Apps";
   const [slots, setSlots] = useState<MorphSlot[]>(() =>
@@ -214,6 +218,7 @@ const DirectWordMorph: FC<{
   const startMorph = useCallback(
     (nextIndex: number) => {
       if (running.current || words.length === 0) return;
+      timers.current = [];
       running.current = true;
 
       const from = words[index % words.length] || "";
@@ -362,9 +367,12 @@ const DirectWordMorph: FC<{
     }
 
     const holdMs = clamp((Number(holdDuration) || 2.2) * 1000, 350, 12000);
+    // In the editor, start the sample immediately. Hold completed words normally.
+    const delay = livePreview && firstTransition.current ? 0 : holdMs;
     const id = window.setTimeout(() => {
+      firstTransition.current = false;
       startMorph((index + 1) % words.length);
-    }, holdMs);
+    }, delay);
     timers.current.push(id);
 
     return () => {
@@ -372,7 +380,7 @@ const DirectWordMorph: FC<{
       // transition timers and clears when props/words change.
       window.clearTimeout(id);
     };
-  }, [enabled, wordCycle, words.length, index, holdDuration, startMorph, resetToWord, clearTimers, words]);
+  }, [livePreview, enabled, wordCycle, words.length, index, holdDuration, startMorph, resetToWord, clearTimers, words]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
@@ -380,7 +388,7 @@ const DirectWordMorph: FC<{
   const visibleLength = Math.max(Array.from(ariaText.trim()).length, 1);
   const fit = autoFit ? clamp(13 / visibleLength, 0.5, 1) : 1;
   const fitStyle = autoFit
-    ? { fontSize: `clamp(2rem, ${8.2 * fit}vw, ${6 * fit}rem)` }
+    ? livePreview ? {fontSize: `min(1em, ${95/visibleLength}cqi)`} : { fontSize: `clamp(2rem, ${8.2 * fit}vw, ${6 * fit}rem)` }
     : undefined;
 
   if (!enabled) {
@@ -461,6 +469,7 @@ export const LokiTitle: FC<Props> = ({
   fontLoop = true,
   letterMorph = true,
   autoFit = true,
+  livePreview = false,
 }) => {
   const signature = words.join("\u001f");
   const items = useMemo(() => cleanWords(words), [signature, words]);
@@ -469,6 +478,7 @@ export const LokiTitle: FC<Props> = ({
   if (!wordCycle || safeItems.length === 1) {
     return (
       <NameLetterLoop
+        key={livePreview ? JSON.stringify([enabled,rhythm,fontLoop]) : "public"}
         text={safeItems[0]}
         className={className}
         enabled={enabled}
@@ -481,6 +491,8 @@ export const LokiTitle: FC<Props> = ({
 
   return (
     <DirectWordMorph
+      key={livePreview ? JSON.stringify([signature,enabled,duration,holdDuration,rhythm,fontLoop,letterMorph,wordCycle]) : "public"}
+      livePreview={livePreview}
       words={safeItems}
       className={className}
       enabled={enabled}
