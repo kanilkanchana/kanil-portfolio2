@@ -8,7 +8,7 @@ import { type Experience, type TimelineProps } from "@/types/portfolio-types";
 import { EducationGallery } from "./education-gallery";
 
 function Badge({item}:{item:Experience}){
-  if(!item.logoUrl)return item.logoUrl===undefined && item.job==="Personal & client projects" ? <span className="mb-2 inline-grid size-12 place-items-center rounded-xl bg-gradient-to-br from-cyan-300 to-indigo-400 text-lg font-bold text-slate-950">KK</span> : null;
+  if(!item.logoUrl)return item.logoUrl===undefined && item.job==="Personal & client projects" ? <img src="/favicon.ico" width="48" height="48" alt="" className="mb-2 size-12"/> : null;
   return <InstitutionLogo item={item}/>;
 }
 
@@ -33,7 +33,7 @@ const TimelineItem: FC<{ item: Experience; index: number }> = ({
             initial={{ scale: 0 }}
             animate={inView ? { scale: 1 } : {}}
             transition={{ duration: 0.5, delay: index * 0.05 + 0.2 }}
-            className="w-4 h-4 p-2 border rounded-full bg-gradient-to-br from-coral to-lavender border-white/20 shadow-lg shadow-coral/30"
+            className="w-4 h-4 p-2 border rounded-full bg-cyan-300 border-white/20 shadow-lg shadow-cyan-300/30"
           />
         </div>
         <div className="flex-col hidden gap-2 text-xl font-bold md:flex md:pl-20 md:text-4xl text-neutral-300">
@@ -63,7 +63,7 @@ const TimelineItem: FC<{ item: Experience; index: number }> = ({
               }}
               className="font-normal text-neutral-400 flex gap-3"
             >
-              <span className="mt-2 h-1 w-1 rounded-full bg-coral flex-shrink-0" />
+              <span className="mt-2 h-1 w-1 rounded-full bg-cyan-300 flex-shrink-0" />
               <span>{content}</span>
             </motion.p>
           ))}
@@ -136,7 +136,7 @@ export const Timeline: FC<TimelineProps> = ({ data }) => {
         >
           <motion.div
             style={{ height: heightTransform, opacity: opacityTransform }}
-            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-t from-coral via-lavender/50 to-transparent from-[0%] via-[10%] rounded-full"
+            className="absolute inset-x-0 top-0 w-[2px] bg-cyan-400 rounded-full"
           />
         </div>
       </div>

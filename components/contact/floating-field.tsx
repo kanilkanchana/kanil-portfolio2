@@ -79,7 +79,7 @@ export const FloatingField: FC<FloatingFieldProps> = ({
             exit="exit"
             transition={UNDERLINE_TRANSITION}
             style={{ originX: 0 }}
-            className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-coral to-lavender"
+            className="absolute bottom-0 left-0 right-0 h-px bg-cyan-300"
           />
         )}
       </AnimatePresence>

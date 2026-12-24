@@ -142,7 +142,7 @@ function ContactPanel(){
         </div>
         <div className="flex min-w-0 flex-col justify-center px-5 py-7 sm:px-9 md:py-9 lg:px-14">
           <p className={label}>Sri Lanka · UTC +05:30</p>
-          <h2 className="my-3 text-[clamp(2rem,4vw,4rem)] font-semibold leading-[1.03] tracking-[-.05em]">What are you<br/><span className="bg-gradient-to-r from-cyan-200 to-teal-300 bg-clip-text text-transparent">building?</span></h2>
+          <h2 className="my-3 text-[clamp(2rem,4vw,4rem)] font-semibold leading-[1.03] tracking-[-.05em]">What are you<br/><span className="text-cyan-200">building?</span></h2>
           <p className="max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">Tell me about your idea, the people it’s for and where you need help.</p>
           <a href={chat} target="_blank" rel="noopener noreferrer" className="mt-7 flex flex-wrap items-center gap-2 rounded-2xl bg-cyan-200 px-4 py-4 text-sm font-semibold text-slate-950 hover:bg-cyan-100"><WhatsAppIcon/> WhatsApp <span className="ml-auto">+94 76 298 8952 ↗</span></a>
           {email && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-slate-950/30 px-4 py-2 text-sm"><a className="py-2 [overflow-wrap:anywhere] hover:underline" href={"mailto:"+email}>{email}</a><button className="py-2 text-xs text-cyan-200" onClick={copyEmail}>{copy||"Copy email"}</button></div>}
