@@ -35,6 +35,7 @@ export type ContactMethod = {
 };
 
 export type CmsData = {
+  cv?: import("./cv").PortfolioCV;
   profileVersion?: number;
   name: string;
   photoUrl: string;

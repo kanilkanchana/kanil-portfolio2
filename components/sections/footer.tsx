@@ -1,4 +1,5 @@
 "use client";
+import {CvLink} from "@/components/portfolio/cv-link";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -224,7 +225,7 @@ function FooterLinks(){
       </div>
       <nav aria-label="Footer"><h3 className={label+" mb-3"}>Navigation</h3>{navigation.filter(([,id])=>id!=="education"||cms.institutions.length).map(([title,id])=><a key={id} className={link} href={"#"+id}>{title}</a>)}</nav>
       <div><h3 className={label+" mb-3"}>Featured work</h3>{projects.map(p=><a key={p.id} title={p.title} className={link} href={/^https?:\/\//.test(p.href)?p.href:"#work"}>{p.title.split(/ [–—|] | - /)[0]}</a>)}{extras.map(s=><a key={s.url} className={link} href={s.url}>{s.label}</a>)}</div>
-      <div><h3 className={label+" mb-4"}>Availability</h3><p className="text-sm leading-relaxed text-emerald-200">{cms.availability}</p>{cms.institutions[0] && <p className="mt-4 text-sm text-slate-300">{cms.institutions[0].job}</p>}<p className="mt-2 text-sm text-slate-400">Warakapola, Sri Lanka</p></div>
+      <div><h3 className={label+" mb-4"}>Availability</h3><p className="text-sm leading-relaxed text-emerald-200">{cms.availability}</p>{cms.institutions[0] && <p className="mt-4 text-sm text-slate-300">{cms.institutions[0].job}</p>}<p className="mt-2 text-sm text-slate-400">Warakapola, Sri Lanka</p><CvLink footer/></div>
     </div>
 
     <div className="flex items-center justify-between gap-4 border-t border-white/10 py-4 text-xs text-slate-400"><span>© {new Date().getFullYear()} {cms.name}</span><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>

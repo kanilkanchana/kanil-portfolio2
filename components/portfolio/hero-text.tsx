@@ -1,4 +1,5 @@
 "use client";
+import {CvLink} from "@/components/portfolio/cv-link";
 
 import { type CSSProperties, type FC } from "react";
 import { useCms } from "@/components/portfolio/cms-context";
@@ -68,6 +69,7 @@ export const HeroText: FC = () => {
           <a href="#work" className="btn-ghost">
             <span>View My Work</span>
           </a>
+          <CvLink/>
         </div>
       </div>
 
@@ -122,6 +124,7 @@ export const HeroText: FC = () => {
           <a href="#work" className="btn-ghost w-full">
             <span>View My Work</span>
           </a>
+          <CvLink/>
         </div>
       </div>
     </div>
