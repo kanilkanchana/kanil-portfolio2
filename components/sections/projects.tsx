@@ -1,4 +1,5 @@
 "use client";
+import {projectOpened} from "@/components/portfolio/track";
 
 import { useState, type FC } from "react";
 import { areas, projectAreas, type Area } from "@/lib/project-areas";
@@ -22,6 +23,7 @@ export const Projects: FC = () => {
   const mounted = useHasMounted();
   const [active, setActive] = useState<Project | null>(null);
 
+  function open(p:Project){setActive(p);projectOpened(p.id)}
   if (!projects.length) return <section id="work" />;
   const pinned = mounted && !isMobile;
 
@@ -40,12 +42,12 @@ export const Projects: FC = () => {
         </div>
       )}
       {projectsV2 ? (
-        <ProjectShowcase key={current} modalOpen={!!active} projects={projects} onOpen={setActive} />
+        <ProjectShowcase key={current} modalOpen={!!active} projects={projects} onOpen={open} />
       ) : pinned ? (
-        <PinnedShowcase key={current} projects={projects} onOpen={setActive} />
+        <PinnedShowcase key={current} projects={projects} onOpen={open} />
       ) : (
         <div className="c-space">
-          <VerticalProjects key={current} projects={projects} onOpen={setActive} />
+          <VerticalProjects key={current} projects={projects} onOpen={open} />
         </div>
       )}
 

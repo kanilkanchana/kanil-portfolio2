@@ -3,7 +3,9 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
 import { validCV } from "@/lib/cv";
 
 export const dynamic = "force-dynamic";
-export async function GET() {
+import {after} from "next/server";
+import {recordMetric} from "@/lib/metrics";
+export async function GET(request:Request) {
   const unavailable = (status:number) => new Response("CV unavailable.", {
     status, headers:{"Cache-Control":"no-store"}
   });
@@ -18,6 +20,9 @@ export async function GET() {
     if (!response.ok) return unavailable(503);
     const pdf = await response.blob();
     if (pdf.size !== cv.size || await pdf.slice(0,5).text() !== "%PDF-") return unavailable(503);
+    if(request.method==="GET" && !request.headers.has("range") && !request.headers.get("purpose")?.includes("prefetch")){
+      after(async()=>{try{await recordMetric(request,"cv")}catch{/* A metrics outage must not block downloads. */}});
+    }
     return new Response(pdf, {headers:{
       "Content-Type":"application/pdf",
       "Content-Disposition":'attachment; filename="Kanil-Kanchana-CV.pdf"',

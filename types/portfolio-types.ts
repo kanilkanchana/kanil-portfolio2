@@ -7,6 +7,7 @@ export interface ProjectTag {
 }
 
 export interface Project {
+  study?: import("@/lib/case-study").Study;
   areas?: string[];
   images?: { url: string; hidden?: boolean }[];
   hidden?: boolean;

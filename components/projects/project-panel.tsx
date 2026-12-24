@@ -18,7 +18,7 @@ export const ProjectPanel: FC<ProjectPanelProps> = ({
         total={total}
         onOpen={onOpen}
       />
-      <ProjectPreview
+      <ProjectPreview onOpen={onOpen}
         project={project}
         index={index}
         total={total}

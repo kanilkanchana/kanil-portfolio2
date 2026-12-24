@@ -1,4 +1,5 @@
 "use client";
+import {Visit} from "./track";
 
 import { Walker } from "./cosmic-scene";
 import { CmsProvider } from "@/components/portfolio/cms-context";
@@ -21,6 +22,7 @@ import { GlobeLayer } from "@/components/globe/globe-layer";
 
 export const HomePage: FC<{data:CmsData}> = ({data}) => (
   <CmsProvider data={data}>
+    <Visit/>
     <PageLoader />
     <CursorOrbit />
     {data.animation.sphere && <GlobeLayer />}

@@ -12,7 +12,7 @@ export type ProjectSummaryProps = Omit<ProjectPanelProps, "showPreview">;
 
 export type ProjectPreviewProps = Pick<
   ProjectPanelProps,
-  "project" | "index" | "total" | "showPreview"
+  "project" | "index" | "total" | "showPreview" | "onOpen"
 >;
 
 export interface ProjectListProps {

@@ -57,7 +57,7 @@ export function ProjectShowcase({ projects, onOpen, modalOpen }: ProjectListProp
         <motion.div key={p.id} initial={visible && !reduce ? {opacity: 0.35} : false} animate={{opacity: 1}} transition={{duration:0.45}}
           className="mt-4 grid min-w-0 grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-6 lg:gap-10">
           <div className="contents md:block md:min-w-0 [overflow-wrap:anywhere]">
-            <div><h3 className="text-[clamp(1.2rem,2.25vw,2.35rem)] font-semibold leading-[1.14] tracking-tight text-balance">{p.title}</h3>
+            <div><h3 className="text-[clamp(1.2rem,2.25vw,2.35rem)] font-semibold leading-[1.14] tracking-tight text-balance"><button onClick={()=>onOpen(p)} className="text-left hover:text-cyan-200">{p.title}</button></h3>
             <p className="mt-2 text-xs text-slate-400 sm:text-sm">{p.category}</p></div>
             <div className="order-3 md:mt-4">
             {p.description && <div className="hidden md:block [@media(min-height:780px)]:block max-md:mb-3">

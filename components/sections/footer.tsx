@@ -228,7 +228,9 @@ function FooterLinks(){
       <div><h3 className={label+" mb-4"}>Availability</h3><p className="text-sm leading-relaxed text-emerald-200">{cms.availability}</p>{cms.institutions[0] && <p className="mt-4 text-sm text-slate-300">{cms.institutions[0].job}</p>}<p className="mt-2 text-sm text-slate-400">Warakapola, Sri Lanka</p><CvLink footer/></div>
     </div>
 
-    <div className="flex items-center justify-between gap-4 border-t border-white/10 py-4 text-xs text-slate-400"><span>© {new Date().getFullYear()} {cms.name}</span><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>
+    <div className="flex items-center justify-between gap-4 border-t border-white/10 py-4 text-xs text-slate-400"><div><span>© {new Date().getFullYear()} {cms.name}</span>
+    <details className="mt-2 max-w-md"><summary className="cursor-pointer">Site analytics</summary>
+    <p className="mt-2 leading-relaxed">This site uses a random monthly browser ID in local storage to count visits by day and country. Project opens and CV downloads are counted in aggregate.</p></details></div><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>
   </>
 }
 

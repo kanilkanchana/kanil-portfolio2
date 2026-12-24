@@ -1,4 +1,5 @@
 "use client";
+import {caseStudy,fields,webLink,siteLink} from "@/lib/case-study";
 
 import { areas, projectAreas } from "@/lib/project-areas";
 import { gallery, withImages, draft, latestProject } from "@/lib/project-display";
@@ -46,6 +47,7 @@ export function ProjectList({ projects, pending, change, upload, reports, status
       {[...projects].reverse().map(p => {
         const edit = (values: Partial<Project>) =>
           change(projects.map(item => item.id === p.id ? { ...item, ...values } : item));
+        const study=caseStudy(p);
         const images = gallery(p);
         const expanded = open === p.id;
         return (
@@ -78,7 +80,7 @@ export function ProjectList({ projects, pending, change, upload, reports, status
                 </div>
                 <p className="mt-2 text-xs text-slate-400">{p.areas?.length?"Selected":"Auto"} · {projectAreas(p).join(" / ")}</p>
               </fieldset>
-              <label className="md:col-span-2">Project URL<input type="url" placeholder="https://" className={input} value={p.href} onChange={e => edit({href:e.target.value})} /></label>
+              <label className="md:col-span-2">Project URL<input type="url" placeholder={siteLink(p)||"https://"} className={input} value={p.href} onChange={e => edit({href:e.target.value})} /></label>
               <fieldset disabled={pending} className="min-w-0 space-y-3 rounded-2xl border border-cyan-300/20 bg-slate-950/40 p-4 md:col-span-2">
                 <legend className="px-2 font-semibold text-cyan-100">Project images</legend>
                 <label className="block">Add images · JPG, PNG or WebP · 5 MB each
@@ -114,8 +116,22 @@ export function ProjectList({ projects, pending, change, upload, reports, status
                   </div>;
                 })}
               </fieldset>
-              <label className="md:col-span-2">Description<textarea className={input} rows={3} value={p.description} onChange={e => edit({description:e.target.value})} /></label>
+              <label className="md:col-span-2">Project overview<textarea className={input} rows={3} value={p.description} onChange={e => edit({description:e.target.value})} /></label>
               <label className="md:col-span-2">Details (one per line)<textarea className={input} rows={4} value={p.subDescription.join("\n")} onChange={e => edit({subDescription:e.target.value.split("\n")})} /></label>
+              <fieldset className="space-y-4 md:col-span-2">
+                <legend className="px-1 text-cyan-200">Case study</legend>
+                <p className="text-xs text-slate-400">Empty sections stay hidden. Use public information only.</p>
+                {(Object.keys(fields) as (keyof typeof fields)[]).map(key=>{
+                  const value=study[key]??"";
+                  const set=(v:string)=>edit({study:{...p.study,[key]:v}});
+                  return <label key={key} className="block">{fields[key]}
+                    {key==="demo"||key==="technologies"?
+                    <input className={input} type={key==="demo"?"url":"text"} placeholder={key==="demo"?"YouTube link or HTTPS video URL":"PHP, Laravel, MySQL"} value={value} onChange={e=>set(e.target.value)}/>:
+                    <textarea className={input} rows={3} value={value} onChange={e=>set(e.target.value)}/>}
+                    {key==="demo"&&value&&!webLink(value)&&<small>Enter a full HTTP or HTTPS link to show the video.</small>}
+                  </label>
+                })}
+              </fieldset>
               <div className="flex flex-wrap gap-3 border-t border-white/10 pt-4 md:col-span-2">
                 <button type="button" disabled={pending || p.hidden || draft(p)} aria-pressed={!!p.latest}
                   className="rounded-xl border border-cyan-300/40 bg-cyan-400/10 px-4 py-2.5 font-semibold text-cyan-200 hover:bg-cyan-400/20 disabled:opacity-50"

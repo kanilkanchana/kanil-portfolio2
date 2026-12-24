@@ -15,6 +15,7 @@ export const ProjectPreview: FC<ProjectPreviewProps> = ({
   index,
   total,
   showPreview,
+  onOpen,
 }) => {
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
@@ -104,6 +105,7 @@ export const ProjectPreview: FC<ProjectPreviewProps> = ({
             </span>
           </div>
 
+          <button type="button" className="absolute inset-0 cursor-pointer focus-visible:outline-cyan-200" aria-label={"Read case study for "+project.title} onClick={onOpen}/>
           {project.href && <a
             href={project.href}
             target="_blank"

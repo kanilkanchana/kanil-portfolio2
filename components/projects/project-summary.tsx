@@ -36,7 +36,7 @@ export const ProjectSummary: FC<ProjectSummaryProps> = ({
       {...reveal()}
       className="mt-3 text-4xl font-bold leading-[1.05] text-white md:text-6xl"
     >
-      {project.title}
+      <button onClick={onOpen} className="text-left hover:text-cyan-200">{project.title}</button>
     </motion.h3>
 
     <motion.p
