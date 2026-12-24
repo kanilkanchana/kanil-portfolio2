@@ -14,11 +14,11 @@ export function Visit(){
      try{
        const stored=JSON.parse(localStorage.getItem("portfolio-visit")||"null");
        if(stored?.month===month && typeof stored.id==="string")visitor=stored.id;
-       if(stored?.day===day)return;
+       if(stored?.day===day && stored?.version===2)return;
        localStorage.setItem("portfolio-visit",JSON.stringify({month,id:visitor}));
      }catch{}
      void send({kind:"visit",visitor}).then(res=>{
-       if(res?.ok)try{localStorage.setItem("portfolio-visit",JSON.stringify({month,id:visitor,day}))}catch{}
+       if(res?.ok)try{localStorage.setItem("portfolio-visit",JSON.stringify({month,id:visitor,day,version:2}))}catch{}
      });
    }
    const timer=setTimeout(track,100);

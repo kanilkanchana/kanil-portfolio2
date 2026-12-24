@@ -1,8 +1,9 @@
 "use client";
+import {VisitorBreakdown,type LocationRow} from "./visitor-breakdown";
 import {useEffect,useState} from "react";
 import type {Project} from "@/types/portfolio-types";
 type Counts=Record<string,number>|null;
-type Report={today:string;daily:Counts;monthly:Counts;countries:Counts;projects:Counts;downloads:number;latency:number};
+type Report={locations:LocationRow[];excluded:boolean;today:string;daily:Counts;monthly:Counts;countries:Counts;projects:Counts;downloads:number;latency:number};
 const card="min-w-0 rounded-2xl border border-white/10 bg-[#122033] p-5";
 function Ranking({title,rows,empty}:{title:string;rows:[string,number][];empty:string}){
  const sorted=rows.sort((a,b)=>b[1]-a[1]);
@@ -51,6 +52,7 @@ export function Analytics({projects}:{projects:Project[]}){
  <div className="grid gap-3 sm:grid-cols-3">{[
    ["Visitors today",data.daily?.[data.today]??0],["Visitors this month",data.monthly?.[data.today.slice(0,7)]??0],["CV downloads · all time",data.downloads]
  ].map(([label,n])=><div className={card} key={label}><p className="text-sm text-slate-300">{label}</p><strong className="mt-2 block text-3xl text-cyan-200">{n.toLocaleString()}</strong></div>)}</div>
+ <VisitorBreakdown rows={data.locations??[]} ignored={!!data.excluded} reload={()=>update(n=>n+1)} country={country} busy={busy||error}/>
  <section className={card}>
  <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">Unique visitors</h3><p className="text-xs text-slate-400">{monthly?"12 months":"30 days"} ending {data.today} · Sri Lanka time</p></div>
  <div className="flex gap-1 rounded-xl bg-slate-950/60 p-1">{["Daily","Monthly"].map((label,i)=><button key={label} aria-pressed={monthly===!!i} onClick={()=>mode(!!i)} className="rounded-lg px-3 py-2 text-xs aria-pressed:bg-cyan-300 aria-pressed:text-slate-950">{label}</button>)}</div></div>
