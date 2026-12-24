@@ -14,6 +14,9 @@ const delay = (seconds: number): CSSProperties => ({
 
 export const HeroText: FC = () => {
   const cms=useCms();
+  // Reserve space for the entire transition, including slots still collapsing.
+  const slots = Math.max(8, ...cms.heroWords.map(word => Array.from(word.trim()).length));
+  const wordStyle = { ...delay(0.26), "--slot-limit": String(96 / slots) + "cqi" } as CSSProperties;
   const font={ enabled: cms.animation.enabled, duration: cms.animation.duration, holdDuration: cms.animation.holdDuration, rhythm: cms.animation.rhythm, fontWeight: cms.animation.fontWeight, wordCycle:cms.animation.wordCycle, fontLoop:cms.animation.fontLoop,letterMorph:cms.animation.letterMorph, autoFit:cms.animation.heroAutoFit };
   return (
     <div className="z-10 mt-24 text-center md:mt-32 md:text-left max-w-3xl">
@@ -43,7 +46,7 @@ export const HeroText: FC = () => {
           <div>{cms.prefix}</div>
         </div>
 
-        <div className="reveal" style={delay(0.26)}>
+        <div className="reveal hero-word-box" style={wordStyle}>
           <LokiTitle
             words={cms.heroWords} {...font}
             className="font-black text-white text-7xl lg:text-8xl"
@@ -94,7 +97,7 @@ export const HeroText: FC = () => {
           <div>{cms.prefix}</div>
         </div>
 
-        <div className="reveal" style={delay(0.26)}>
+        <div className="reveal hero-word-box" style={wordStyle}>
           <LokiTitle
             words={cms.heroWords} {...font}
             className="font-bold text-white text-[clamp(2.2rem,10vw,3rem)]"

@@ -386,9 +386,9 @@ const DirectWordMorph: FC<{
 
   const ariaText = slots.map((slot) => slot.char).join("");
   const visibleLength = Math.max(Array.from(ariaText.trim()).length, 1);
-  const fit = autoFit ? clamp(13 / visibleLength, 0.5, 1) : 1;
+  const slotLimit = 96 / Math.max(1, slots.length);
   const fitStyle = autoFit
-    ? livePreview ? {fontSize: `min(1em, ${95/visibleLength}cqi)`} : { fontSize: `clamp(2rem, ${8.2 * fit}vw, ${6 * fit}rem)` }
+    ? livePreview ? {fontSize: `min(1em, ${95/visibleLength}cqi)`} : { fontSize: `min(${slotLimit}cqi, var(--hero-size, 6rem))` }
     : undefined;
 
   if (!enabled) {

@@ -975,3 +975,24 @@ body {
     padding-right: .75rem;
   }
 }
+
+/* Container units follow the actual text column, including split layouts and zoom. */
+.kanil-hero-layout .hero-word-box {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+.hero-word-box :is(.kanil-direct-morph,.kanil-name-kinetic) {
+  font-size: min(var(--slot-limit), 6rem);
+}
+.kanil-photo-nameplate {container-type:inline-size;min-width:0}
+.kanil-photo-nameplate .kanil-photo-name {
+  font-size:min(var(--name-limit),2.35rem);
+}
+.compact-chat > span:first-child {display:none}
+@media(max-width:767px){
+  .hero-word-box :is(.kanil-direct-morph,.kanil-name-kinetic) {
+    --hero-size:3rem; font-size:min(var(--slot-limit),3rem);
+  }
+  .kanil-photo-nameplate .kanil-photo-name{font-size:min(var(--name-limit),1.55rem)}
+}

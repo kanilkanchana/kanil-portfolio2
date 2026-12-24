@@ -25,6 +25,6 @@ export const ProfileHeroCard: FC = () => { const cms=useCms(); return (
       <span className="kanil-photo-card__bars" aria-hidden="true">///</span>
     </div>
   </div>
-  <div className="kanil-photo-nameplate"><LokiTitle words={[cms.name]} enabled={cms.animation.nameEnabled} duration={cms.animation.nameDuration} holdDuration={0} rhythm={cms.animation.nameRhythm} fontWeight={cms.animation.fontWeight} wordCycle={false} fontLoop={cms.animation.nameFontLoop} letterMorph={false} className="kanil-photo-name" /></div>
+  <div className="kanil-photo-nameplate" style={{"--name-limit":String(100/Math.max(1,Array.from(cms.name).length))+"cqi"} as React.CSSProperties}><LokiTitle words={[cms.name]} enabled={cms.animation.nameEnabled} duration={cms.animation.nameDuration} holdDuration={0} rhythm={cms.animation.nameRhythm} fontWeight={cms.animation.fontWeight} wordCycle={false} fontLoop={cms.animation.nameFontLoop} letterMorph={false} className="kanil-photo-name" /></div>
   </div>
 ); };

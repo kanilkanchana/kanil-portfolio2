@@ -123,7 +123,37 @@ function ContactPanel(){
   const ref=useRef<HTMLElement>(null);
   const shown=useInView(ref,{amount:0.1});
   const [mounted,setMounted]=useState(false);
+  const chatLink=useRef<HTMLAnchorElement>(null);
   useEffect(()=>setMounted(true),[]);
+  useEffect(()=>{
+    const link=chatLink.current;
+    const plate=document.querySelector(".kanil-photo-nameplate");
+    if(!link || !plate)return;
+    let frame=0;
+    function position(){
+      frame=0;
+      if(!link || !plate)return;
+      const box=plate.getBoundingClientRect();
+      const bottom=link.offsetTop + link.offsetHeight;
+      const near=box.bottom>link.offsetTop-12 && box.top<bottom+12;
+      link.classList.toggle("compact-chat",near);
+      const lift=near && box.right>link.offsetLeft-8 ? Math.max(0,bottom-box.top+12) : 0;
+      link.style.transform="translateY("+(-lift)+"px)";
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(position)}
+    const observer=new ResizeObserver(schedule);
+    observer.observe(plate);
+    observer.observe(document.body);
+    position();
+    window.addEventListener("scroll",schedule,{passive:true});
+    window.addEventListener("resize",schedule);
+    return ()=>{
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+    };
+  },[mounted,shown,full]);
   async function copyEmail(){
     try{await navigator.clipboard.writeText(email);setCopy("Copied ✓")}
     catch{setCopy("Select email to copy")}
@@ -150,7 +180,7 @@ function ContactPanel(){
       </motion.div>
   );
   return <>
-    {mounted && !shown && !full && createPortal(<a href={chat} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+    {mounted && !shown && !full && createPortal(<a ref={chatLink} href={chat} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
       className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
       <span className="hidden rounded-full border border-emerald-200/20 bg-[#061629]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl lg:block">Chat on WhatsApp</span>
       <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-700 text-white shadow-[0_6px_28px_#10b98144] transition-transform hover:scale-105 sm:size-14"><WhatsAppIcon/></span>
