@@ -12,7 +12,6 @@ import {
   HERO_NAME,
   HERO_ROLE,
 } from "@/constants/hero-constants";
-import { SERVICES } from "@/constants/services-constants";
 import { SKILL_CHIPS } from "@/constants/skills-constants";
 
 const [city, country] = HERO_LOCATION.split(",").map((part) => part.trim());
@@ -21,15 +20,17 @@ const person = {
   "@type": "Person",
   "@id": `${SITE_URL}/#person`,
   name: HERO_NAME,
+  givenName: "Kanil",
+  familyName: "Kanchana",
   jobTitle: HERO_ROLE,
   description: SITE_DESCRIPTION,
   url: SITE_URL,
-  email: `mailto:${CONTACT_POINT_EMAIL}`,
+  email: CONTACT_POINT_EMAIL || undefined,
   image: `${SITE_URL}/og.jpg`,
   address: {
     "@type": "PostalAddress",
     addressLocality: city,
-    addressCountry: country,
+    addressCountry: country === "Sri Lanka" ? "LK" : country,
   },
   knowsAbout: SKILL_CHIPS,
   sameAs: SOCIAL_PROFILES,
@@ -85,27 +86,6 @@ const profilePage = {
   significantLink: SITE_SECTIONS.map((section) => sectionId(section.hash)),
 };
 
-const professionalService = {
-  "@type": "ProfessionalService",
-  "@id": `${SITE_URL}/#service`,
-  name: `${HERO_NAME} AI, Machine Learning & Software Development`,
-  url: SITE_URL,
-  provider: { "@id": `${SITE_URL}/#person` },
-  areaServed: "Worldwide",
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Services",
-    itemListElement: SERVICES.map((service) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: service.title,
-        description: service.description,
-      },
-    })),
-  },
-};
-
 const graph = {
   "@context": "https://schema.org",
   "@graph": [
@@ -114,7 +94,6 @@ const graph = {
     profilePage,
     navigation,
     ...sections,
-    professionalService,
   ],
 };
 

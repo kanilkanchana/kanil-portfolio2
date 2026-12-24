@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display } from "next/font/google";
-import { JsonLd } from "@/components/seo/json-ld";
 import { HERO_NAME } from "@/constants/hero-constants";
 import {
   GOOGLE_SITE_VERIFICATION,
@@ -99,7 +98,7 @@ export default function RootLayout({
         <noscript>
           <style>{NOSCRIPT_CSS}</style>
         </noscript>
-        <JsonLd />
+
         {children}
       </body>
     </html>

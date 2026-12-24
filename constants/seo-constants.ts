@@ -1,8 +1,6 @@
 import { HERO_LOCATION, HERO_NAME, HERO_ROLE } from "./hero-constants";
 import { CONTACT_EMAIL, MY_SOCIALS } from "./social-constants";
-const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-export const SITE_URL = configuredSite && !configuredSite.includes("kanil-portfolio2-gw36.vercel.app") && !/^https?:\/\/[^/]+\.supabase\.co(\/|$)/i.test(configuredSite)
-  ? configuredSite.replace(/\/$/, "") : "https://www.kanilkanchana.site";
+export const SITE_URL = "https://www.kanilkanchana.site";
 export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 export const SITE_NAME = `${HERO_NAME} | ${HERO_ROLE}`;
 export const SITE_TITLE = SITE_NAME;
@@ -14,8 +12,8 @@ export const OG_LOCALE = "en_US";
 export const OG_IMAGES = [{url: OG_IMAGE, width: 1200, height: 630, alt: OG_IMAGE_ALT}];
 export const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "";
 export const SITE_KEYWORDS = [HERO_NAME,"Web Developer","Backend Developer","Laravel","PHP","Python","AI","Machine Learning","Computer Vision","YOLO","ONNX","Node.js",HERO_LOCATION,"Sri Lanka","Internship"];
-export const HOME_TITLE = SITE_TITLE;
-export const HOME_DESCRIPTION = SITE_DESCRIPTION;
+export const HOME_TITLE = "Kanil Kanchana | AI/ML & Backend Developer Portfolio";
+export const HOME_DESCRIPTION = "Explore Kanil Kanchana’s portfolio of computer vision, Laravel and full-stack web projects. View project details, download my CV or get in touch.";
 export const ADMIN_TITLE = "Contact submissions";
 export const ADMIN_DESCRIPTION = "Private contact inbox, requires Supabase setup.";
 export const ADMIN_LOGIN_TITLE = "Sign in";
@@ -27,5 +25,5 @@ export const SITE_SECTIONS = [
 {name:"Work",hash:"#work",description:"Projects"},
 {name:"Contact",hash:"#contact",description:"Contact options"},
 ] as const;
-export const SOCIAL_PROFILES = MY_SOCIALS.map((s)=>s.href);
+export const SOCIAL_PROFILES = Array.from(new Set([...MY_SOCIALS.map((s)=>s.href), "https://www.linkedin.com/in/kanil-kanchana-4a8441191/", "https://github.com/kanilkanchana"]));
 export const CONTACT_POINT_EMAIL = CONTACT_EMAIL;

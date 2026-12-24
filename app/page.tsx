@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import {publicEducation} from "@/lib/education";
 import { type Metadata } from "next";
 import { loadCms } from "@/lib/portfolio-cms-loader";
@@ -54,5 +55,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await loadCms();
-  return <HomePage data={{ ...data, cv: data.cv?.visible ? {...data.cv,path:""} : undefined, experiences: data.experiences.filter(e=>!e.hidden).map(publicEducation), institutions: data.institutions.filter(e=>!e.hidden).map(publicEducation), projects: publicProjects(data.projects) }} />;
+  return <><JsonLd /><HomePage data={{ ...data, cv: data.cv?.visible ? {...data.cv,path:""} : undefined, experiences: data.experiences.filter(e=>!e.hidden).map(publicEducation), institutions: data.institutions.filter(e=>!e.hidden).map(publicEducation), projects: publicProjects(data.projects) }} /></>;
 }
