@@ -33,8 +33,9 @@ export async function proxy(request: NextRequest) {
   });
 
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data,
+  } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub;
 
   if (!user && !isLoginPage) {
     const url = request.nextUrl.clone();

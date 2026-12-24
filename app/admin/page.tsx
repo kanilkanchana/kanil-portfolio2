@@ -88,7 +88,7 @@ const AdminPage = async ({ searchParams }: AdminPageProps) => {
     <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-eyebrow">Admin</p>
+          <img src="/favicon.ico" alt="" width="36" height="36" className="size-9 rounded-lg" /><p className="text-eyebrow">Admin</p>
           <h1 className="text-heading mt-1">Contact Me · Inbox</h1>
           <p className="mt-1 text-sm text-neutral-400">
             Signed in as {state.user.email}

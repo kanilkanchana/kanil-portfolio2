@@ -96,7 +96,7 @@ export const PageLoader: FC = () => {
       <div className="absolute bottom-6 left-0 right-0 mx-auto flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.3em] text-neutral-500">
         <span>© {new Date().getFullYear()}</span>
         <span className="block h-px w-8 bg-white/15" />
-        <span>{HERO_NAME}</span>
+        <img src="/favicon.ico" alt="" width="36" height="36" className="size-9 rounded-lg" /><span>{HERO_NAME}</span>
       </div>
     </div>
   );

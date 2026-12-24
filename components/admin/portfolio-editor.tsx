@@ -1,4 +1,8 @@
 "use client";
+import "./studio.css";
+import {LokiTitle} from "@/components/portfolio/loki-title";
+import {StudioPreview,SectionPreview} from "./studio-preview";
+const icons=["M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z","M2 12h5l3-8 4 16 3-8h5","M2 6h8l2 2h10v12H2z","M4 20L14 10a5 5 0 0 1 6-6l-4 4 2 2 4-4a5 5 0 0 1-6 6L6 22z","M3 7h18v14H3z M8 7V3h8v4 M3 12h18","M2 9l10-6 10 6z M5 11v8m7-8v8m7-8v8M2 21h20","M12 3a7 7 0 1 0 .1 0M9 17l-1 5 4-2 4 2-1-5","M3 4h18v13H9l-6 4z","M3 3h18v18H3z M3 18l6-7 4 4 3-3 5 5"];
 import {PRESETS} from "@/lib/cosmic";
 import {DisplayOrder} from "./display-order";
 import { uploadImage } from './upload-images';
@@ -17,6 +21,7 @@ const Field=({label,children}:{label:string;children:ReactNode})=><label classNa
 const inp='w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 py-2.5 text-white outline-none focus:border-cyan-400';
 const btn='rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm hover:bg-white/10';
 export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
+ const [area,setArea]=useState<"heroScene"|"aboutScene">("heroScene");
  const [d,setD]=useState<CmsData>(initial); const [tab,setTab]=useState<Tab>('Hero & Animation');
  const [transitionPending,start]=useTransition(); const [status,setStatus]=useState(''); const [asset,setAsset]=useState('');
  const patch=(partial:Partial<CmsData>)=>setD(old=>({...old,...partial}));
@@ -69,17 +74,20 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  };
  const uploadCertificate=(file:File|null,id:string)=>{if(!file)return;start(async()=>{setStatus('Uploading certificate image…');const form=new FormData();form.set('file',file);try{const result=await uploadPortfolioAsset(form);if(!result.ok||!result.url){setStatus(`Upload failed: ${result.error}`);return;}setD(prev=>({...prev,certificates:prev.certificates.map(c=>c.id===id?{...c,imageUrl:result.url}:c)}));setStatus('Image uploaded. Click Save changes to publish the certificate.');}catch{setStatus('Certificate image upload failed');}})};
  const upload=(file:File|null)=>{if(!file)return; start(async()=>{setStatus('Uploading…');const f=new FormData();f.set('file',file);try{const r=await uploadPortfolioAsset(f);if(r.ok){setAsset(r.url||'');setStatus('Uploaded ✓ — copy the URL to the relevant field.');}else setStatus(`Upload failed: ${r.error}`);}catch{setStatus('Upload failed');}})};
- return <div className="min-h-screen bg-[#060e1c] text-white">
- <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071426]/95 backdrop-blur-xl"><div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div><p className="text-[11px] uppercase tracking-[.3em] text-cyan-400">Kanil Studio / CMS</p><h1 className="text-2xl font-bold">Portfolio Admin</h1><p className="text-xs text-slate-400">Signed in as {email}</p></div><div className="flex flex-wrap items-center gap-3"><a href="/" target="_blank" rel="noreferrer" className={btn}>View Website ↗</a><a href="/admin" className={btn}>Contact Messages</a><button onClick={save} disabled={pending} className="rounded-xl bg-cyan-400 px-5 py-2.5 font-semibold text-slate-950 disabled:opacity-50">{pending?'Working…':'Save changes'}</button><form action={signOut}><button className={btn}>Sign out</button></form></div></div></header>
- <div className="mx-auto max-w-7xl grid gap-6 px-5 py-7 lg:grid-cols-[230px_minmax(0,1fr)]"><nav className="flex flex-wrap content-start gap-2 lg:flex-col">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`rounded-xl px-4 py-3 text-left text-sm transition ${tab===t?'bg-cyan-400 text-[#071426] font-semibold':'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}`}>{t}</button>)}<a href="/admin" className="rounded-xl border border-cyan-400/30 bg-cyan-300/10 px-4 py-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-300/20">✉ Contact Messages ↗</a></nav><main className="min-w-0 rounded-2xl border border-white/10 bg-white/[.035] p-5 md:p-8"><h2 className="mb-6 text-2xl font-semibold">{tab}</h2>
- {tab==='Hero & Animation'&&<div className="space-y-6">
+ return <div className="studio min-h-screen text-white">
+ <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071426]/95 backdrop-blur-xl"><div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="flex items-center gap-3"><img src="/favicon.ico" width="40" height="40" alt=""/><div><p className="text-[11px] uppercase tracking-[.3em] text-cyan-400">Kanil Studio / CMS</p><h1 className="text-2xl font-bold">Portfolio Admin</h1><p className="text-xs text-slate-400">Signed in as {email}</p></div></div><div className="flex flex-wrap items-center gap-3"><a href="/" target="_blank" rel="noreferrer" className={btn}>View Website ↗</a><a href="/admin" className={btn}>Contact Messages</a><button onClick={save} disabled={pending} className="rounded-xl bg-cyan-400 px-5 py-2.5 font-semibold text-slate-950 disabled:opacity-50">{pending?'Working…':'Save changes'}</button><form action={signOut}><button className={btn}>Sign out</button></form></div></div>{status&&<div role="status" className="bg-slate-900 px-5 py-2 text-center text-xs text-cyan-100">{status}</div>}</header>
+ <div className="mx-auto max-w-7xl grid gap-6 px-5 py-7 lg:grid-cols-[230px_minmax(0,1fr)]"><nav className="flex flex-wrap content-start gap-2 lg:flex-col">{TABS.map((t,i)=><button aria-current={tab===t} key={t} onClick={()=>setTab(t)} className={`rounded-xl px-4 py-3 text-left text-sm transition ${tab===t?'bg-cyan-400 text-[#071426] font-semibold':'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}`}><svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d={icons[i]}/></svg>{t}</button>)}<a href="/admin" className="rounded-xl border border-cyan-400/30 bg-cyan-300/10 px-4 py-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-300/20">✉ Contact Messages ↗</a></nav><main className="min-w-0 rounded-2xl border border-white/10 bg-white/[.035] p-5 md:p-8"><h2 className="mb-6 text-2xl font-semibold">{tab}</h2>
+ <p className="mb-4 text-xs text-slate-400">CMS　/　{tab}</p>
+ {tab!=="Hero & Animation"&&<SectionPreview tab={tab} d={d}/>}
+ {tab==='Hero & Animation'&&<div className="hero-controls space-y-4">
+ <StudioPreview d={d} area={area} select={setArea}/>
  <fieldset className="grid gap-4 rounded-2xl border border-cyan-200/20 bg-slate-950/50 p-5 sm:grid-cols-2">
  <legend className="px-2 font-semibold text-cyan-200">Backgrounds & robots</legend>
  {(["heroScene","aboutScene"] as const).map(k=><label key={k}>{k==="heroScene"?"Hero":"About"} background
- <select className="mt-2 block w-full rounded-xl bg-slate-900 p-3" value={d.animation[k]} onChange={e=>patch({animation:{...d.animation,[k]:e.target.value}})}>
+ <select className="mt-2 block w-full rounded-xl bg-slate-900 p-3" value={d.animation[k]} onChange={e=>{setArea(k);patch({animation:{...d.animation,[k]:e.target.value}})}}>
  <option value="original">{k==="heroScene"?"Original mountains":"Original aurora"}</option>
  {PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
- {(["sphere","walker","companion","planets"] as const).map((k,i)=><label className="flex items-center gap-3" key={k}><input type="checkbox" checked={d.animation[k]} onChange={e=>patch({animation:{...d.animation,[k]:e.target.checked}})}/>{["Large 3D sphere","Scroll-walking robot","About robot under stats","Planets in cosmic backgrounds"][i]}</label>)}
+ {(["sphere","walker","companion","planets"] as const).map((k,i)=><label className="flex items-center gap-3" key={k}><input type="checkbox" checked={d.animation[k]} onChange={e=>{if(k!=="planets")setArea(k==="companion"?"aboutScene":"heroScene");patch({animation:{...d.animation,[k]:e.target.checked}})}}/>{["Large 3D sphere","Scroll-walking robot","About robot under stats","Planets in cosmic backgrounds"][i]}</label>)}
  </fieldset>
   <div className="grid gap-5 md:grid-cols-2">
     {field('name','Display name')}
@@ -92,13 +100,14 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
 
   <div className="rounded-2xl border border-cyan-400/20 bg-cyan-300/5 p-5">
     <h3 className="mb-2 text-lg font-semibold">Direct word morph sequence</h3>
-    <p className="mb-4 text-sm text-slate-400">This controls only the big Web Apps / Python / Laravel area. The animation keeps character slots in place and morphs letters left-to-right, based on your uploaded Loki typography engine.</p>
-    <div className="space-y-2">{d.heroWords.map((w,i)=><div key={i} className="flex gap-2"><input className={inp} value={w} onChange={e=>patch({heroWords:d.heroWords.map((v,j)=>j===i?e.target.value:v)})}/><button className={btn} onClick={()=>{if(i===0)return;const a=[...d.heroWords];[a[i-1],a[i]]=[a[i],a[i-1]];patch({heroWords:a})}}>↑</button><button className={btn} onClick={()=>patch({heroWords:d.heroWords.filter((_,j)=>j!==i)})}>✕</button></div>)}</div>
+    <p className="mb-4 text-sm text-slate-400">Edit the words in display order. Preview your changes before publishing.</p>
+    <div className="space-y-2">{d.heroWords.map((w,i)=><div key={i} className="flex items-center gap-2"><span className="text-xs text-slate-400">{String(i+1).padStart(2,"0")}</span><input className={inp} value={w} onChange={e=>patch({heroWords:d.heroWords.map((v,j)=>j===i?e.target.value:v)})}/><button className={btn} onClick={()=>{if(i===0)return;const a=[...d.heroWords];[a[i-1],a[i]]=[a[i],a[i-1]];patch({heroWords:a})}}>↑</button><button className={btn} disabled={i===d.heroWords.length-1} onClick={()=>{const a=[...d.heroWords];[a[i],a[i+1]]=[a[i+1],a[i]];patch({heroWords:a})}}>↓</button><button className={btn} onClick={()=>patch({heroWords:d.heroWords.filter((_,j)=>j!==i)})}>✕</button></div>)}</div>
     <button className={`${btn} mt-3`} onClick={()=>patch({heroWords:[...d.heroWords,'New Word']})}>+ Add word</button>
   </div>
 
   <div className="rounded-2xl border border-violet-400/20 bg-violet-300/5 p-5">
     <h3 className="mb-2 text-lg font-semibold">Meteor word labels</h3>
+    <div className="studio-meteors" aria-hidden>{d.meteorWords.slice(0,6).map((word,i)=><span key={i} style={{animationDelay:(-i*.83)+"s"}}>{word}</span>)}</div>
     <p className="mb-4 text-sm text-slate-400">Every visible meteor uses one word from this list. Add as many technology labels as you want; the list repeats automatically across the meteor field.</p>
     <div className="grid gap-2 md:grid-cols-2">
       {d.meteorWords.map((word,i)=><div key={i} className="flex gap-2">
@@ -110,7 +119,11 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
   </div>
 
   <div className="grid gap-4 md:grid-cols-2">
-    <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.enabled} onChange={e=>patch({animation:{...d.animation,enabled:e.target.checked}})}/> Enable hero morph effect</label>
+    <div className="md:col-span-2"><h3 className="mb-3 font-semibold">Motion preview</h3><div className="studio-strip flex flex-wrap items-center justify-between gap-4">
+      <div><small>HERO WORDS</small><div className="text-2xl text-cyan-200"><LokiTitle {...d.animation} autoFit={d.animation.heroAutoFit} words={d.heroWords}/></div></div>
+      <div><small>PROFILE NAME</small><div className="text-xl"><LokiTitle words={[d.name]} enabled={d.animation.nameEnabled} rhythm={d.animation.nameRhythm} fontWeight={d.animation.fontWeight} wordCycle={false} fontLoop={d.animation.nameFontLoop}/></div></div>
+    </div></div>
+    <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.enabled} onChange={e=>{setArea("heroScene");patch({animation:{...d.animation,enabled:e.target.checked}})}}/> Enable hero morph effect</label>
     <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.heroAutoFit} onChange={e=>patch({animation:{...d.animation,heroAutoFit:e.target.checked}})}/> Auto-fit long hero words inside the text column</label>
     <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.wordCycle} onChange={e=>patch({animation:{...d.animation,wordCycle:e.target.checked}})}/> Auto-change words</label>
     <label className="flex items-center gap-3"><input type="checkbox" checked={d.animation.fontLoop} onChange={e=>patch({animation:{...d.animation,fontLoop:e.target.checked}})}/> Shuffle font styles while morphing</label>

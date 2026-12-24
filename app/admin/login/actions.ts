@@ -12,7 +12,7 @@ export interface LoginState {
 const INVALID = "Invalid email or password.";
 
 const safeRedirect = (next: string | null): string =>
-  next && next.startsWith("/") && !next.startsWith("//") ? next : "/admin";
+  next && /^\/admin(?:\/|[?]|$)/.test(next) ? next : "/admin/content";
 
 export const signIn = async (
   _prev: LoginState,

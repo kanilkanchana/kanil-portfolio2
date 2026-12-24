@@ -185,11 +185,10 @@ function FooterLinks(){
   const cms=useCms();
   const projects=[...cms.projects].reverse().sort((a,b)=>Number(!!b.latest)-Number(!!a.latest)).slice(0,4);
   const extras=cms.socials.filter(s=>/^https:\/\//.test(s.url) && !projects.some(p=>p.href===s.url) && !cms.contactMethods.some(m=>m.href===s.url));
-  const initials=cms.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join("");
   return <>
     <div className="grid gap-6 border-b border-white/10 py-6 sm:grid-cols-2 lg:grid-cols-[1.2fr_.7fr_1fr_1fr]">
       <div>
-        <a href="#home" className="flex items-center gap-3 text-lg font-bold"><span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-cyan-300 to-indigo-400 text-sm text-slate-950">{initials}</span>{cms.name}</a>
+        <a href="#home" className="flex items-center gap-3 text-lg font-bold"><img src="/favicon.ico" alt="" width="36" height="36" className="size-9 rounded-lg" />{cms.name}</a>
         <p className="my-4 max-w-xs text-sm leading-relaxed text-slate-300">Computer vision, machine learning and software development in Sri Lanka.</p>
         <div className="flex flex-wrap gap-3">{cms.contactMethods.filter(m=>m.enabled&&["github","linkedin"].includes(m.type)&&m.href.startsWith("https://")).map(m=><a key={m.id} className={link} href={m.href} target="_blank" rel="noopener noreferrer">{m.label} ↗</a>)}<a className={link} href={chat} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
       </div>

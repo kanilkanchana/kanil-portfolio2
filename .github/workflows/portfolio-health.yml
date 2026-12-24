@@ -1,0 +1,25 @@
+name: Portfolio availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1,9,17 * * *'
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check portfolio links and database access
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://www.kanilkanchana.site
+          check() {
+            curl --silent --show-error --fail --location --max-redirs 4 --proto '=https' --max-time 20 --retry 2 "$@"
+          }
+          for host in kanil-portfolio2-gw36.vercel.app kanilkanchana.site www.kanilkanchana.site; do
+            result=$(check -o /dev/null -w '%{http_code} %{url_effective}' "https://$host/")
+            echo "$host -> $result"
+            test "$result" = "200 $base/"
+          done
+          check "$base/api/portfolio-health" | jq -e '.ok == true'

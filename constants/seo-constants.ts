@@ -1,8 +1,8 @@
 import { HERO_LOCATION, HERO_NAME, HERO_ROLE } from "./hero-constants";
 import { CONTACT_EMAIL, MY_SOCIALS } from "./social-constants";
 const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-export const SITE_URL = configuredSite && !/^https?:\/\/[^/]+\.supabase\.co(\/|$)/i.test(configuredSite)
-  ? configuredSite.replace(/\/$/, "") : "https://kanil-portfolio2-gw36.vercel.app";
+export const SITE_URL = configuredSite && !configuredSite.includes("kanil-portfolio2-gw36.vercel.app") && !/^https?:\/\/[^/]+\.supabase\.co(\/|$)/i.test(configuredSite)
+  ? configuredSite.replace(/\/$/, "") : "https://www.kanilkanchana.site";
 export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 export const SITE_NAME = `${HERO_NAME} | ${HERO_ROLE}`;
 export const SITE_TITLE = SITE_NAME;
