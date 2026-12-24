@@ -1,5 +1,8 @@
 name: Portfolio availability
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portfolio-health.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 1,9,17 * * *'
@@ -17,9 +20,11 @@ jobs:
           check() {
             curl --silent --show-error --fail --location --max-redirs 4 --proto '=https' --max-time 20 --retry 2 "$@"
           }
+          failed=0
           for host in kanil-portfolio2-gw36.vercel.app kanilkanchana.site www.kanilkanchana.site; do
-            result=$(check -o /dev/null -w '%{http_code} %{url_effective}' "https://$host/")
+            result=$(check -o /dev/null -w '%{http_code} %{url_effective}' "https://$host/") || failed=1
             echo "$host -> $result"
-            test "$result" = "200 $base/"
+            test "$result" = "200 $base/" || failed=1
           done
           check "$base/api/portfolio-health" | jq -e '.ok == true'
+          exit "$failed"

@@ -6,6 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { type FC } from "react";
 import { signIn, type LoginState } from "./actions";
 
+// Warm only the editor UI. Authentication and content reads stay server-side.
+let warming = false;
+function warmEditor() {
+  if (warming) return;
+  warming = true;
+  void import("@/components/admin/portfolio-editor").catch(() => { warming = false; });
+}
+
 const SubmitButton: FC = () => {
   const { pending } = useFormStatus();
   return (
@@ -24,7 +32,7 @@ export const LoginForm: FC = () => {
   const [state, formAction] = useActionState<LoginState, FormData>(signIn, {});
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form onFocus={warmEditor} onSubmit={warmEditor} action={formAction} className="space-y-5">
       <input type="hidden" name="next" value={searchParams.get("next") ?? ""} />
 
       <div>

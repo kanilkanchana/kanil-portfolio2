@@ -1,5 +1,6 @@
 "use client";
 import "./studio.css";
+import dynamic from "next/dynamic";
 import {LokiTitle} from "@/components/portfolio/loki-title";
 import {StudioPreview,SectionPreview} from "./studio-preview";
 const icons=["M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z","M2 12h5l3-8 4 16 3-8h5","M2 6h8l2 2h10v12H2z","M4 20L14 10a5 5 0 0 1 6-6l-4 4 2 2 4-4a5 5 0 0 1-6 6L6 22z","M3 7h18v14H3z M8 7V3h8v4 M3 12h18","M2 9l10-6 10 6z M5 11v8m7-8v8m7-8v8M2 21h20","M12 3a7 7 0 1 0 .1 0M9 17l-1 5 4-2 4 2-1-5","M3 4h18v13H9l-6 4z","M3 3h18v18H3z M3 18l6-7 4 4 3-3 5 5"];
@@ -7,8 +8,11 @@ import {PRESETS} from "@/lib/cosmic";
 import {DisplayOrder} from "./display-order";
 import { uploadImage } from './upload-images';
 import { gallery, withImages } from '@/lib/project-display';
-import { EducationLogos } from "./education-logos";
-import { ProjectList } from './project-list';
+const EducationLogos = dynamic(() => import("./education-logos").then(m=>m.EducationLogos));
+
+const ProjectList = dynamic(() => import("./project-list").then(m=>m.ProjectList), {
+ loading: () => <div role="status" className="animate-pulse py-6">Opening projects…</div>
+});
 import {useState, useTransition, type ReactNode} from 'react';
 import {type CmsData} from '@/lib/portfolio-cms';
 import {savePortfolio,uploadPortfolioAsset} from '@/app/admin/content/actions';
@@ -83,26 +87,26 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  <StudioPreview d={d} area={area} select={setArea}/>
  <fieldset className="grid gap-4 rounded-2xl border border-cyan-200/20 bg-slate-950/50 p-5 sm:grid-cols-2">
  <legend className="px-2 font-semibold text-cyan-200">Backgrounds & robots</legend>
- {(["heroScene","aboutScene"] as const).map(k=><label key={k}>{k==="heroScene"?"Hero":"About"} background
- <select className="mt-2 block w-full rounded-xl bg-slate-900 p-3" value={d.animation[k]} onChange={e=>{setArea(k);patch({animation:{...d.animation,[k]:e.target.value}})}}>
+ {(["heroScene","aboutScene"] as const).map(k=><label className="studio-scene" key={k}>
+ <span><i style={{background:PRESETS.find(p=>p.id===d.animation[k])?.color??"#90dafe"}}/>{k==="heroScene"?"Hero":"About"} background</span>
+ <select onFocus={()=>setArea(k)} className="block w-full rounded-xl bg-slate-900 p-3" value={d.animation[k]} onChange={e=>{setArea(k);patch({animation:{...d.animation,[k]:e.target.value}})}}>
  <option value="original">{k==="heroScene"?"Original mountains":"Original aurora"}</option>
  {PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
  {(["sphere","walker","companion","planets"] as const).map((k,i)=><label className="flex items-center gap-3" key={k}><input type="checkbox" checked={d.animation[k]} onChange={e=>{if(k!=="planets")setArea(k==="companion"?"aboutScene":"heroScene");patch({animation:{...d.animation,[k]:e.target.checked}})}}/>{["Large 3D sphere","Scroll-walking robot","About robot under stats","Planets in cosmic backgrounds"][i]}</label>)}
- </fieldset>
-  <div className="grid gap-5 md:grid-cols-2">
+ <div className="studio-fields grid gap-3 sm:col-span-2 sm:grid-cols-2">
     {field('name','Display name')}
     <Field label="Profile photo URL (or upload under Media)"><input className={inp} value={d.photoUrl} onChange={e=>patch({photoUrl:e.target.value})}/></Field>
     {field('role','Main job title')}
     {field('prefix','Connecting word (building)')}
     {field('subtitle','Hero subtitle')}
     {field('availability','Availability badge')}
-  </div>
+  </div></fieldset>
 
   <div className="rounded-2xl border border-cyan-400/20 bg-cyan-300/5 p-5">
     <h3 className="mb-2 text-lg font-semibold">Direct word morph sequence</h3>
     <p className="mb-4 text-sm text-slate-400">Edit the words in display order. Preview your changes before publishing.</p>
     <div className="space-y-2">{d.heroWords.map((w,i)=><div key={i} className="flex items-center gap-2"><span className="text-xs text-slate-400">{String(i+1).padStart(2,"0")}</span><input className={inp} value={w} onChange={e=>patch({heroWords:d.heroWords.map((v,j)=>j===i?e.target.value:v)})}/><button className={btn} onClick={()=>{if(i===0)return;const a=[...d.heroWords];[a[i-1],a[i]]=[a[i],a[i-1]];patch({heroWords:a})}}>↑</button><button className={btn} disabled={i===d.heroWords.length-1} onClick={()=>{const a=[...d.heroWords];[a[i],a[i+1]]=[a[i+1],a[i]];patch({heroWords:a})}}>↓</button><button className={btn} onClick={()=>patch({heroWords:d.heroWords.filter((_,j)=>j!==i)})}>✕</button></div>)}</div>
-    <button className={`${btn} mt-3`} onClick={()=>patch({heroWords:[...d.heroWords,'New Word']})}>+ Add word</button>
+    <button className={`${btn} mt-3 w-full border-dashed`} onClick={()=>patch({heroWords:[...d.heroWords,'New Word']})}>+ Add word</button>
   </div>
 
   <div className="rounded-2xl border border-violet-400/20 bg-violet-300/5 p-5">
