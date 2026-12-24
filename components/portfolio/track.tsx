@@ -14,6 +14,11 @@ export function Visit(){
      try{
        const stored=JSON.parse(localStorage.getItem("portfolio-visit")||"null");
        if(stored?.month===month && typeof stored.id==="string")visitor=stored.id;
+       if(/^[a-f0-9-]{36}$/i.test(visitor)){
+         const [year,m]=month.split("-").map(Number);
+         const expires=new Date(Date.UTC(year,m,1)-19800000).toUTCString();
+         document.cookie="portfolio_activity="+month+"."+visitor+"; Path=/; SameSite=Lax; Secure; Expires="+expires;
+       }
        if(stored?.day===day && stored?.version===2)return;
        localStorage.setItem("portfolio-visit",JSON.stringify({month,id:visitor}));
      }catch{}
@@ -21,9 +26,9 @@ export function Visit(){
        if(res?.ok)try{localStorage.setItem("portfolio-visit",JSON.stringify({month,id:visitor,day,version:2}))}catch{}
      });
    }
-   const timer=setTimeout(track,100);
+   track();
    document.addEventListener("visibilitychange",track);
-   return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",track)};
+   return ()=>{document.removeEventListener("visibilitychange",track)};
  },[]);
  return null;
 }
