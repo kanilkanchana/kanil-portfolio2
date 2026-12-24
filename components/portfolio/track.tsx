@@ -1,5 +1,5 @@
 "use client";
-import {useEffect} from "react";
+import {useEffect,useState} from "react";
 function send(data:object){
  return fetch("/api/metrics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),keepalive:true}).catch(()=>null);
 }
@@ -26,4 +26,19 @@ export function Visit(){
    return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",track)};
  },[]);
  return null;
+}
+
+export function VisitorCode(){
+ const [code,setCode]=useState("");
+ return <div className="mt-2">
+  <button type="button" className="text-cyan-200 underline" onClick={()=>{
+    let value="";
+    try{
+      const saved=JSON.parse(localStorage.getItem("portfolio-visit")||"null");
+      if(saved?.month===new Date(Date.now()+19800000).toISOString().slice(0,7))value=saved.id.slice(0,8).toUpperCase();
+    }catch{}
+    setCode(value?"#"+value:"Unavailable");
+  }}>Show my browser code</button>
+  {code&&<span className="ml-2 font-mono" role="status">{code}</span>}
+ </div>
 }
