@@ -5,7 +5,7 @@ import {useEffect,useState} from "react";
 import type {Project} from "@/types/portfolio-types";
 type Counts=Record<string,number>|null;
 type Activity={visitor:string;metric:string;project_id:number;total:number;last_at:string};
-type Report={activity:Activity[];browsers:Visitor[];excluded:boolean;today:string;daily:Counts;monthly:Counts;countries:Counts;projects:Counts;downloads:number;latency:number};
+type Report={priorCV:{day:string;total:number}[];cvLog:{id:number;time:string;visitor:string|null}[];activity:Activity[];browsers:Visitor[];excluded:boolean;today:string;daily:Counts;monthly:Counts;countries:Counts;projects:Counts;downloads:number;latency:number};
 const card="min-w-0 rounded-2xl border border-white/10 bg-[#122033] p-5";
 function Ranking({title,rows,empty}:{title:string;rows:[string,number][];empty:string}){
  const sorted=rows.sort((a,b)=>b[1]-a[1]);
@@ -34,7 +34,17 @@ export function Analytics({projects}:{projects:Project[]}){
      get("/api/admin/analytics").then(r=>{if(!signal.aborted)set(r)}).catch(()=>{if(!signal.aborted)fail(true)}),
      get("/api/portfolio-health").then(r=>{if(!signal.aborted)check(r.ok===true)}).catch(()=>{if(!signal.aborted)check(false)})
    ]).then(()=>{if(!signal.aborted)loading(false)});
-   return ()=>controller.abort();
+   let inFlight=false;
+   async function sync(){
+     if(document.hidden||inFlight)return;
+     inFlight=true;
+     try{const r=await get("/api/admin/analytics");if(!signal.aborted){set(r);fail(false)}}
+     catch{if(!signal.aborted)fail(true)}
+     finally{inFlight=false}
+   }
+   const timer=setInterval(sync,15000);
+   document.addEventListener("visibilitychange",sync);
+   return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",sync);controller.abort()};
  },[refresh]);
  const series=data?Array.from({length:monthly?12:30},(_,i)=>{
    const dt=new Date(data.today+"T00:00:00Z");
@@ -54,9 +64,10 @@ export function Analytics({projects}:{projects:Project[]}){
  <nav aria-label="Analytics views" className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950/60 p-1 sm:grid-cols-4">
  {["Overview","Visitors","CV Downloads","Project Views"].map(t=><button type="button" key={t} aria-pressed={tab===t} onClick={()=>switchTo(t)}
  className={"rounded-lg px-2 py-3 text-sm font-semibold "+(tab===t?"bg-cyan-300 text-slate-950":"text-slate-300 hover:bg-white/10")}>{t}</button>)}</nav>
+ {data&&!error&&<p className="text-sm text-slate-300"><strong className="text-emerald-300">● Watching · {(data.browsers??[]).filter(v=>v.watching).length}</strong> · Tab visible within 60 seconds · Sri Lanka time · Refreshes every 15 seconds</p>}
  {data&&tab==="Visitors"&&<>
  <VisitorBreakdown ignored={!!data.excluded} reload={()=>update(n=>n+1)} busy={busy||error}/>
- <VisitorList people={data.browsers??[]} country={country} reload={()=>update(n=>n+1)} busy={busy||error}/>
+ <VisitorList people={error?(data.browsers??[]).map(v=>({...v,watching:false})):data.browsers??[]} country={country} reload={()=>update(n=>n+1)} busy={busy||error}/>
  </>}
  {data&&(tab==="CV Downloads"||tab==="Project Views")&&<ActivityList key={tab} title={tab} data={data} projects={projects}/>}
  {data&&tab==="Overview"&&<>
@@ -85,31 +96,39 @@ function ActivityList({title,data,projects}:{title:string;data:Report;projects:P
  const cv=title==="CV Downloads";
  const people=new Map((data.browsers??[]).map(v=>[v.visitor,v]));
  const names=new Map(projects.map(p=>[String(p.id),p.title]));
- const rows=(data.activity??[]).filter(a=>a.metric===(cv?"cv":"project")).map(a=>{
+ const events=cv?(data.cvLog??[]).map(l=>({visitor:l.visitor||"",project_id:l.id,total:1,last_at:l.time})):(data.activity??[]).filter(a=>a.metric==="project");
+ const rows=events.map(a=>{
    const v=people.get(a.visitor);
    const label=v?.nickname||"Unlabelled";
-   const code="#"+a.visitor.slice(0,8).toUpperCase();
+   const code=a.visitor?"#"+a.visitor.slice(0,8).toUpperCase():"Browser unavailable";
    const location=v?[country(v.country),v.city,v.device].filter(Boolean).join(" · "):"Location unavailable";
    const project=cv?"CV":names.get(String(a.project_id))||"Archived project "+a.project_id;
    const group=v?.counted===false?"Excluded":v?.nickname?"Known":"Unlabelled";
    return {...a,label,code,location,project,group};
  }).filter(r=>(filter==="All"||r.group===filter)&&[r.label,r.code,r.location,r.project].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
- const format=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",dateStyle:"medium",timeStyle:"short"});
+ const format=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",dateStyle:"medium",timeStyle:"medium"});
  return <section className={card}>
- <h3 className="font-semibold">{title} · This month</h3>
- <p className="mt-2 text-xs leading-5 text-slate-400">Only new requests with a monthly browser code appear here. Earlier or unlinked requests remain in Overview totals. Labels are private and identify browsers, not verified people. Times in Sri Lanka.</p>
+ <h3 className="font-semibold">{title} · {cv?data.downloads+" all time":"This month"}</h3>
+ {cv?<div className="mt-3 text-sm">
+ {(data.priorCV??[]).length>0&&<div className="rounded-xl bg-slate-950/50 p-4">
+ <strong>Earlier downloads by day</strong>
+ <p className="my-2 text-xs text-slate-400">Only daily totals were saved for these requests. Browser details and exact times are unavailable.</p>
+ {data.priorCV.map(d=><div key={d.day} className="flex justify-between border-t border-white/10 py-2"><time>{d.day}</time><b className="text-cyan-200">{d.total} ×</b></div>)}
+ </div>}
+ <h4 className="mt-5 font-semibold">Individual requests · Sri Lanka time</h4></div>:
+ <p className="mt-2 text-xs leading-5 text-slate-400">Only new requests with a monthly browser code appear here. Earlier or unlinked requests remain in Overview totals. Labels are private and identify browsers, not verified people. Times in Sri Lanka.</p>}
  <div className="my-4 flex flex-wrap gap-2">
  <input type="search" aria-label="Search activity" placeholder={cv?"Name, code, city or device":"Project, name, code, city or device"} value={search} onChange={e=>setSearch(e.target.value)} className="min-w-0 flex-1 rounded-lg bg-slate-950/60 p-3 text-sm"/>
  <select className="rounded-lg bg-slate-900 p-2 text-sm" aria-label="Visitor group" value={filter} onChange={e=>setFilter(e.target.value)}>
  {["All","Known","Excluded","Unlabelled"].map(g=><option key={g} value={g}>{g==="Known"?"Known · counted":g}</option>)}</select></div>
- <p role="status" className="mb-3 text-sm text-cyan-200">{rows.reduce((n,r)=>n+r.total,0)} {cv?"download requests":"project opens"} · {new Set(rows.map(r=>r.visitor)).size} browsers</p>
- {!rows.length&&<p className="py-6 text-center text-sm text-slate-400">No matching activity this month.</p>}
+ <p role="status" className="mb-3 text-sm text-cyan-200">{rows.reduce((n,r)=>n+r.total,0)} {cv?"download requests":"project opens"} · {new Set(rows.map(r=>r.visitor).filter(Boolean)).size} browsers</p>
+ {!rows.length&&<p className="py-6 text-center text-sm text-slate-400">{cv?"No matching individual requests.":"No matching activity this month."}</p>}
  <div className="max-h-[60vh] divide-y divide-white/10 overflow-auto">
  {rows.map(r=><div key={r.visitor+":"+r.project_id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
  <div className="min-w-0 break-words"><strong>{r.label}</strong> <span className="font-mono text-xs text-cyan-200">{r.code}</span>
  {r.group==="Excluded"&&<span className="ml-2 text-xs text-amber-200">Excluded from visitors</span>}
  {!cv&&<p className="mt-1 font-medium text-cyan-100">{r.project}</p>}
  <p className="mt-1 text-xs text-slate-400">{r.location}</p></div>
- <div className="sm:text-right"><strong className="text-cyan-200">{r.total} ×</strong><p className="text-xs text-slate-400">Last · {format.format(new Date(r.last_at))}</p></div></div>)}</div>
+ <div className="sm:text-right"><strong className="text-cyan-200">{r.total} ×</strong><p className="text-xs text-slate-400">{cv?"Requested":"Last"} · {format.format(new Date(r.last_at))}</p></div></div>)}</div>
  </section>
 }

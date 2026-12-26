@@ -7,8 +7,8 @@ export async function recordMetric(request:Request, kind:"visit"|"project"|"cv",
   const linked=cookie && cookie[1]===new Date(Date.now()+19800000).toISOString().slice(0,7)?cookie[2]:null;
   const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const {error}=await (kind==="visit"?
-    db.rpc("portfolio_visit_v2",{browser_id:visitor,...visitorInfo(request.headers)}):
-    db.rpc("portfolio_record_v1",{
+    db.rpc("portfolio_ping_v3",{browser_id:visitor,...visitorInfo(request.headers)}):
+    kind==="cv"?db.rpc("portfolio_cv_v3",{browser_id:linked}):db.rpc("portfolio_record_v1",{
     kind, browser_id:visitor??linked, region:request.headers.get("x-vercel-ip-country")||"ZZ", project_key:id??null
   })).abortSignal(AbortSignal.timeout(5000));
   if(error)throw new Error("Metric unavailable");

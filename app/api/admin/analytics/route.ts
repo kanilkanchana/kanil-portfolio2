@@ -9,7 +9,7 @@ export async function GET(request:Request){
  const db=await createClient();
  if(!db)return new Response(null,{status:503});
  const start=Date.now();
- const {data,error}=await db.rpc("portfolio_report_v1").abortSignal(AbortSignal.timeout(8000));
+ const {data,error}=await db.rpc("portfolio_report_v3").abortSignal(AbortSignal.timeout(8000));
  if(error||!data)return new Response(null,{status:503});
  return Response.json({...data,excluded:excluded(request),latency:Date.now()-start},{headers:{"Cache-Control":"private, no-store"}});
 }

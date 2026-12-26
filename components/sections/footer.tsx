@@ -231,7 +231,7 @@ function FooterLinks(){
 
     <div className="flex items-center justify-between gap-4 border-t border-white/10 py-4 text-xs text-slate-400"><div><span>© {new Date().getFullYear()} {cms.name}</span>
     <details className="mt-2 max-w-md"><summary className="cursor-pointer">Site analytics</summary>
-    <p className="mt-2 leading-relaxed">This site uses a random monthly browser ID in local storage to count visits by day, country, approximate city and device type. City estimates come from the network, without GPS. A first-party cookie links project opens and CV download requests to this monthly browser ID, including counts and last activity time. The owner can privately label a browser for separate counts.</p><VisitorCode/></details></div><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>
+    <p className="mt-2 leading-relaxed">This site uses a random monthly browser ID in local storage to record arrival and last seen times, visible-tab updates every 20 seconds, country, approximate city and device type. City estimates come from the network, without GPS. A first-party cookie links project opens and CV download requests to this monthly browser ID, including individual CV request times, counts and last activity time. The owner can privately label a browser for separate counts.</p><VisitorCode/></details></div><a className="mr-14 py-2 text-cyan-200 lg:mr-0" href="#home">Back to top ↑</a></div>
   </>
 }
 

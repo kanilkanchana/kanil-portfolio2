@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
-export type Visitor={visitor:string;nickname:string|null;counted:boolean;country:string;city:string;device:string;last_day:string;active_days:number};
+const clock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",dateStyle:"medium",timeStyle:"medium"});
+export type Visitor={arrived?:string;seen?:string;watching?:boolean;visitor:string;nickname:string|null;counted:boolean;country:string;city:string;device:string;last_day:string;active_days:number};
 type Props={people:Visitor[];country:(code:string)=>string;reload:()=>void;busy:boolean};
 const chip="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold hover:border-cyan-300/60 disabled:opacity-50";
 const box="rounded-2xl border border-white/10 bg-[#122033] p-4 sm:p-5";
@@ -38,7 +39,8 @@ export function VisitorList({people,country,reload,busy}:Props){
       <code className="text-xs text-cyan-200">#{code(v.visitor)}</code>
       {v.nickname&&<span className={"rounded-full px-2 py-1 text-xs "+(v.counted?"bg-emerald-300/10 text-emerald-200":"bg-amber-200/10 text-amber-200")}>{v.counted?"Counted":"Excluded"}</span>}</div>
      <p className="my-1 text-sm">{country(v.country)} · {v.city} · {v.device}</p>
-     <p className="text-xs text-slate-400">Last visit {v.last_day} · {v.active_days} active {v.active_days===1?"day":"days"}</p>
+     <p className="text-xs text-slate-400">{v.watching&&<strong className="mr-2 rounded-full bg-emerald-400/10 px-2 py-1 text-emerald-300">● Watching</strong>}
+     {v.arrived&&v.seen?<span>Arrived {clock.format(new Date(v.arrived))} · Last seen {clock.format(new Date(v.seen))}</span>:"Last visit "+v.last_day+" · Time unavailable"} · {v.active_days} active {v.active_days===1?"day":"days"}</p>
     </div>
     {!editing&&<div className="flex flex-wrap gap-2">
      {v.nickname&&<button className={chip} disabled={disabled||!!edit} onClick={()=>save(v,v.nickname,!v.counted)}>{v.counted?"Exclude":"Count"}</button>}
