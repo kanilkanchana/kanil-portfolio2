@@ -85,8 +85,9 @@ export function Companion(){
  const [emotion,setEmotion]=useState<"happy"|"watch"|"wow"|"scared">("happy");
  const war=animation.aboutScene==="robo-war";
  useEffect(()=>{
-  const node=ref.current;
-  if(!node)return;
+  const current=ref.current;
+  if(!current)return;
+  const node: HTMLButtonElement = current;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const head=node.querySelector<SVGGElement>("#ai-head");
   const face=node.querySelector<SVGGElement>("#ai-face");
