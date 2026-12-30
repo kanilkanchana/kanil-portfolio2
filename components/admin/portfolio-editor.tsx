@@ -96,6 +96,31 @@ export const Editor=({initial,email}:{initial:CmsData;email:string})=>{
  <option value="original">{k==="heroScene"?"Original mountains":"Original aurora"}</option>
  {PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
  {(["sphere","walker","companion","planets"] as const).map((k,i)=><label className="flex items-center gap-3" key={k}><input type="checkbox" checked={d.animation[k]} onChange={e=>{if(k!=="planets")setArea(k==="companion"?"aboutScene":"heroScene");patch({animation:{...d.animation,[k]:e.target.checked}})}}/>{["Large 3D sphere","Scroll-walking robot","About robot under stats","Planets in cosmic backgrounds"][i]}</label>)}
+ <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.05] p-4 sm:col-span-2">
+   <div className="mb-2 flex items-center justify-between gap-3">
+     <label htmlFor="war-overlay" className="text-sm font-semibold text-cyan-100">Robo War overlay opacity</label>
+     <output htmlFor="war-overlay" className="rounded-lg bg-cyan-400/10 px-2.5 py-1 font-mono text-sm text-cyan-200">{d.animation.warOverlay??65}%</output>
+   </div>
+   <input
+     id="war-overlay"
+     type="range"
+     min={0}
+     max={100}
+     step={5}
+     value={d.animation.warOverlay??65}
+     onChange={e=>{
+       const value=Number(e.target.value);
+       if(d.animation[area]!=="robo-war"){
+         if(d.animation.aboutScene==="robo-war")setArea("aboutScene");
+         else if(d.animation.heroScene==="robo-war")setArea("heroScene");
+       }
+       patch({animation:{...d.animation,warOverlay:value}});
+     }}
+     className="w-full cursor-pointer accent-cyan-400"
+   />
+   <div className="mt-1 flex justify-between text-xs text-slate-400"><span>0% · Behind cards</span><span>100% · Full overlay</span></div>
+   <p className="mt-3 text-xs leading-relaxed text-slate-400">Controls robots, humans and laser effects above the content, without covering the page with a dark layer. Applies to Robo vs Human War in Hero and About. Preview the strength before saving.</p>
+ </div>
  <div className="studio-fields grid gap-3 sm:col-span-2 sm:grid-cols-2">
     {field('name','Display name')}
     <Field label="Profile photo URL (or upload under Media)"><input className={inp} value={d.photoUrl} onChange={e=>patch({photoUrl:e.target.value})}/></Field>
