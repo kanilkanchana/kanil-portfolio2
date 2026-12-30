@@ -89,22 +89,52 @@ export function Companion(){
   if(!current)return;
   const node: HTMLButtonElement = current;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const head=node.querySelector<SVGGElement>("#ai-head");
-  const face=node.querySelector<SVGGElement>("#ai-face");
-  if(!head||!face)return;
+  const headNode=node.querySelector<SVGGElement>("#ai-head");
+  const faceNode=node.querySelector<SVGGElement>("#ai-face");
+  if(!headNode||!faceNode)return;
+  const head: SVGGElement = headNode;
+  const face: SVGGElement = faceNode;
   const scope=node.closest("[data-war-scope]")??node.closest(".studio-preview");
   let lastPointer=performance.now();
   let lastActivity=0;
   let target={x:0,y:0};
   let lockedUntil=0;
   let nextImpact=0;
+  // Eyes lead the turn, then the head follows with a damped, frame-rate
+  // independent ease. Mouse and battle targets share the same smooth path.
+  let desiredX=0, desiredY=0;
+  let headX=0, headY=0, eyeX=0, eyeY=0;
+  let gazeFrame: number | null = null;
+  let lastGazeFrame=0;
+  const animateGaze=(now:number)=>{
+    gazeFrame=null;
+    const dt=Math.min(.05,Math.max(.001,(now-lastGazeFrame)/1000));
+    lastGazeFrame=now;
+    const headEase=1-Math.exp(-dt*7);
+    const eyeEase=1-Math.exp(-dt*13);
+    headX+=(desiredX-headX)*headEase;
+    headY+=(desiredY-headY)*headEase;
+    eyeX+=(desiredX-eyeX)*eyeEase;
+    eyeY+=(desiredY-eyeY)*eyeEase;
+    const remaining=Math.max(Math.abs(desiredX-headX),Math.abs(desiredY-headY),
+      Math.abs(desiredX-eyeX),Math.abs(desiredY-eyeY));
+    if(remaining<.001){headX=eyeX=desiredX;headY=eyeY=desiredY;}
+    head.style.transform=`translate(${(headX*2).toFixed(3)}px,${(headY*1.8).toFixed(3)}px) rotate(${(headX*10).toFixed(3)}deg) scaleX(${(1-Math.abs(headX)*.055).toFixed(4)})`;
+    face.style.transform=`translate(${(eyeX*5.8).toFixed(3)}px,${(eyeY*3.8).toFixed(3)}px)`;
+    if(remaining>=.001)gazeFrame=requestAnimationFrame(animateGaze);
+  };
+  const setGaze=(x:number,y:number)=>{
+    if(reduced)return;
+    desiredX=x;desiredY=y;
+    if(gazeFrame===null&&Math.max(Math.abs(x-headX),Math.abs(y-headY),Math.abs(x-eyeX),Math.abs(y-eyeY))>.001){
+      lastGazeFrame=performance.now();
+      gazeFrame=requestAnimationFrame(animateGaze);
+    }
+  };
   const lookAt=(px:number,py:number)=>{
     if(reduced)return;
     const b=node.getBoundingClientRect();
-    const x=Math.tanh((px-b.left-b.width/2)/180);
-    const y=Math.tanh((py-b.top-75)/160);
-    head.style.transform="rotate("+x*12+"deg)";
-    face.style.transform="translate("+x*6+"px,"+y*4+"px)";
+    setGaze(Math.tanh((px-b.left-b.width/2)/180),Math.tanh((py-b.top-b.height*.42)/160));
   };
   function look(e:PointerEvent){
     lastPointer=performance.now();
@@ -149,21 +179,25 @@ export function Companion(){
       lookAt(target.x,target.y);
     }else{
       setEmotion("happy");
-      if(now-lastPointer>3500){head.style.transform="";face.style.transform="";}
+      if(now-lastPointer>3500)setGaze(0,0);
     }
   },220);
   window.addEventListener("pointermove",look,{passive:true});
   scope?.addEventListener("portfolio-war-reaction",onWar);
   return ()=>{
     window.clearInterval(timer);
+    if(gazeFrame!==null)cancelAnimationFrame(gazeFrame);
+    gazeFrame=null;
+    head.style.transform="";
+    face.style.transform="";
     window.removeEventListener("pointermove",look);
     scope?.removeEventListener("portfolio-war-reaction",onWar);
     node.getAnimations().forEach(a=>a.cancel());
   };
  },[war]);
- return <button ref={ref} data-war-companion aria-label={war?"Make the AI robot react to an EMP blast":"Make the AI robot jump"} className="relative col-span-2 mx-auto my-2 rounded-3xl drop-shadow-[0_0_18px_#38bdf85e]"
+ return <button type="button" ref={ref} data-war-companion aria-label={war?"Make the AI robot react to an EMP blast":"Make the AI robot jump"} className="relative col-span-2 mx-auto my-2 rounded-3xl drop-shadow-[0_0_18px_#38bdf85e]"
  onClick={()=>{if(!war&&!matchMedia("(prefers-reduced-motion: reduce)").matches)ref.current?.animate([{transform:"translateY(0)"},{transform:"translateY(-16px) rotate(9deg)"},{transform:"translateY(0)"}],500)}}>
-        {war&&emotion!=="happy"&&<span aria-hidden className={`pointer-events-none absolute -top-3 right-0 z-10 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg ${emotion==="scared"?"border-amber-300/50 bg-slate-950 text-amber-200":"border-cyan-300/45 bg-slate-950 text-cyan-200"}`}>{emotion==="scared"?"Eek!":emotion==="wow"?"Wow!":"Watching..."}</span>}
+        {war&&(emotion==="scared"||emotion==="wow")&&<span aria-hidden className={`pointer-events-none absolute -top-3 right-0 z-10 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg ${emotion==="scared"?"border-amber-300/50 bg-slate-950 text-amber-200":"border-cyan-300/45 bg-slate-950 text-cyan-200"}`}>{emotion==="scared"?"Eek!":"Wow!"}</span>}
         <svg id="ai-svg" viewBox="0 0 120 134" fill="none" xmlns="http://www.w3.org/2000/svg" width="164" height="183">
           <defs>
             <linearGradient id="aiAccentGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
