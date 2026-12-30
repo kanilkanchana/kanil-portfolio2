@@ -34,9 +34,37 @@ const CREATIVE_TOOLS = [
     iconUrl: "https://upload.wikimedia.org/wikipedia/commons/c/cb/Adobe_After_Effects_CC_icon.svg",
     accent: "border-violet-400/25 bg-violet-400/10 text-violet-300",
   },
+  {
+    name: "Adobe Photoshop",
+    description: "Photo Editing & Digital Design",
+    mark: "Ps",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/a/af/Adobe_Photoshop_CC_icon.svg",
+    accent: "border-blue-400/25 bg-blue-400/10 text-blue-300",
+  },
+  {
+    name: "Adobe Illustrator",
+    description: "Vector Graphics & Illustration",
+    mark: "Ai",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fb/Adobe_Illustrator_CC_icon.svg",
+    accent: "border-orange-400/25 bg-orange-400/10 text-orange-300",
+  },
+  {
+    name: "Blender",
+    description: "3D Modeling & Rendering",
+    mark: "B",
+    iconUrl: "https://raw.githubusercontent.com/devicons/devicon/master/icons/blender/blender-original.svg",
+    accent: "border-orange-400/25 bg-orange-400/10 text-orange-300",
+  },
+  {
+    name: "Unreal Engine",
+    description: "Real-Time 3D & Game Development",
+    mark: "UE",
+    iconUrl: "https://raw.githubusercontent.com/devicons/devicon/master/icons/unrealengine/unrealengine-original.svg",
+    accent: "border-slate-400/25 bg-slate-400/10 text-slate-100",
+  },
 ] as const;
 
-// Use the original Autodesk and Adobe application icons from Wikimedia Commons.
+// Application logos sourced from Wikimedia Commons and Devicon.
 // Direct, unoptimized images avoid a proxy and preserve their original artwork.
 const CreativeAppIcon: FC<{ tool: (typeof CREATIVE_TOOLS)[number] }> = ({ tool }) => {
   const [failed, setFailed] = useState(false);
@@ -56,7 +84,7 @@ const CreativeAppIcon: FC<{ tool: (typeof CREATIVE_TOOLS)[number] }> = ({ tool }
           height={48}
           unoptimized
           referrerPolicy="no-referrer"
-          className="h-full w-full object-contain"
+          className={`h-full w-full object-contain ${tool.name === "Unreal Engine" ? "p-2 brightness-0 invert" : tool.name === "Blender" ? "p-1.5" : ""}`}
           onError={() => setFailed(true)}
         />
       )}
@@ -80,7 +108,7 @@ const CreativeSkills: FC = () => (
       <div className="h-px flex-1 bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
     </div>
     <p className="mb-5 text-sm text-neutral-400">
-      Creative software for 3D design, animation and video production.
+      Creative software for graphic design, 3D modeling, animation, video production and real-time development.
     </p>
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {CREATIVE_TOOLS.map((tool) => (
