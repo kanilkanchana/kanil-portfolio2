@@ -62,6 +62,13 @@ const CREATIVE_TOOLS = [
     iconUrl: "https://raw.githubusercontent.com/devicons/devicon/master/icons/unrealengine/unrealengine-original.svg",
     accent: "border-slate-400/25 bg-slate-400/10 text-slate-100",
   },
+  {
+    name: "Android Studio",
+    description: "Mobile App Development",
+    mark: "AS",
+    iconUrl: "https://raw.githubusercontent.com/devicons/devicon/master/icons/androidstudio/androidstudio-original.svg",
+    accent: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+  },
 ] as const;
 
 // Application logos sourced from Wikimedia Commons and Devicon.
@@ -84,7 +91,7 @@ const CreativeAppIcon: FC<{ tool: (typeof CREATIVE_TOOLS)[number] }> = ({ tool }
           height={48}
           unoptimized
           referrerPolicy="no-referrer"
-          className={`h-full w-full object-contain ${tool.name === "Unreal Engine" ? "p-2 brightness-0 invert" : tool.name === "Blender" ? "p-1.5" : ""}`}
+          className={`h-full w-full object-contain ${tool.name === "Unreal Engine" ? "p-2 brightness-0 invert" : (tool.name === "Blender" || tool.name === "Android Studio") ? "p-1.5" : ""}`}
           onError={() => setFailed(true)}
         />
       )}
@@ -103,12 +110,12 @@ const CreativeSkills: FC = () => (
   >
     <div className="mb-5 flex items-center gap-4">
       <h3 id="creative-skills-heading" className="text-eyebrow">
-        Additional Creative Skills
+        Additional Software & Creative Skills
       </h3>
       <div className="h-px flex-1 bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
     </div>
     <p className="mb-5 text-sm text-neutral-400">
-      Creative software for graphic design, 3D modeling, animation, video production and real-time development.
+      Software for graphic design, 3D modeling, animation, video production, real-time 3D and mobile app development.
     </p>
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {CREATIVE_TOOLS.map((tool) => (
