@@ -2,6 +2,7 @@
 
 import { useState, type FC } from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useCms } from "@/components/portfolio/cms-context";
 
 const CREATIVE_TOOLS = [
@@ -9,27 +10,59 @@ const CREATIVE_TOOLS = [
     name: "Autodesk 3ds Max",
     description: "3D Modeling",
     mark: "3ds",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Autodesk_3D_Studio_Max_Icon_from_2022_rebrand.jpg",
     accent: "border-teal-400/25 bg-teal-400/10 text-teal-300",
   },
   {
     name: "Autodesk Maya",
     description: "3D Animation",
     mark: "M",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Autodesk_Maya_version_2023_icon.jpg",
     accent: "border-cyan-400/25 bg-cyan-400/10 text-cyan-300",
   },
   {
     name: "Adobe Premiere Pro",
     description: "Video Editing",
     mark: "Pr",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/4/40/Adobe_Premiere_Pro_CC_icon.svg",
     accent: "border-indigo-400/25 bg-indigo-400/10 text-indigo-300",
   },
   {
     name: "Adobe After Effects",
     description: "Motion Graphics & VFX",
     mark: "Ae",
+    iconUrl: "https://upload.wikimedia.org/wikipedia/commons/c/cb/Adobe_After_Effects_CC_icon.svg",
     accent: "border-violet-400/25 bg-violet-400/10 text-violet-300",
   },
 ] as const;
+
+// Use the original Autodesk and Adobe application icons from Wikimedia Commons.
+// Direct, unoptimized images avoid a proxy and preserve their original artwork.
+const CreativeAppIcon: FC<{ tool: (typeof CREATIVE_TOOLS)[number] }> = ({ tool }) => {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border text-lg font-semibold tracking-tight ${tool.accent}`}
+    >
+      {failed ? (
+        tool.mark
+      ) : (
+        <Image
+          src={tool.iconUrl}
+          alt=""
+          width={48}
+          height={48}
+          unoptimized
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-contain"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+};
 
 const CreativeSkills: FC = () => (
   <motion.section
@@ -55,12 +88,7 @@ const CreativeSkills: FC = () => (
           key={tool.name}
           className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.07]"
         >
-          <span
-            aria-hidden="true"
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-lg font-semibold tracking-tight ${tool.accent}`}
-          >
-            {tool.mark}
-          </span>
+          <CreativeAppIcon tool={tool} />
           <div className="min-w-0">
             <p className="text-sm font-medium leading-snug text-neutral-100">
               {tool.name}
