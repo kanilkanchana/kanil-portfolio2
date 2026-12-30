@@ -52,9 +52,8 @@ export const About: FC = () => {
       />
 
       <div className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7">
+        <div data-war-zone="human-upper" className="min-w-0 lg:col-span-7">
           <AboutBio />
-          {animation.aboutScene === "robo-war" && <div data-war-zone="human-upper" aria-hidden="true" className="pointer-events-none hidden h-24 lg:block" />}
         </div>
         <div data-war-zone="robots" className="relative grid grid-cols-2 gap-4 lg:col-span-5">
           {STATS.map((stat, index) => (
