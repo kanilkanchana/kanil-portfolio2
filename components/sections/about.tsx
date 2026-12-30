@@ -52,7 +52,10 @@ export const About: FC = () => {
       />
 
       <div className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <AboutBio />
+        <div className="min-w-0 lg:col-span-7">
+          <AboutBio />
+          {animation.aboutScene === "robo-war" && <div data-war-zone="human-upper" aria-hidden="true" className="pointer-events-none hidden h-24 lg:block" />}
+        </div>
         <div data-war-zone="robots" className="relative grid grid-cols-2 gap-4 lg:col-span-5">
           {STATS.map((stat, index) => (
             <AboutStatCard key={stat.label} {...stat} value={index===0 ? String(projects.length).padStart(2,"0") : index===2 ? String(services.length).padStart(2,"0") : stat.value} index={index} />
