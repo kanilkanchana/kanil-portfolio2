@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {PRESETS,startCosmos} from "@/lib/cosmic";
 import {useCms} from "./cms-context";
+import {startScrollRunner} from "@/lib/scroll-runner";
 
 export function CosmicScene({area,children}:{area:"heroScene"|"aboutScene";children?:ReactNode}){
  const {animation}=useCms();
@@ -26,57 +27,29 @@ export function CosmicScene({area,children}:{area:"heroScene"|"aboutScene";child
 }
 
 export function Walker(){
- const ref=useRef<HTMLButtonElement>(null);
+ const ref=useRef<HTMLDivElement>(null);
+ const {animation}=useCms();
+ const warEnabled=animation.aboutScene==="robo-war";
  useEffect(()=>{
-  const bot=ref.current!;
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const parts=["ll","lr","al","ar"].map(id=>bot.querySelector<SVGGElement>("#cr-"+id)!);
-  let cur=scrollY,frame=0;
-  function update(){
-    const delta=scrollY-cur;
-    const walking=!reduce && Math.abs(delta)>0.5;
-    cur=walking?cur+delta*.16:scrollY;
-    const p=Math.min(1,Math.max(0,cur/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
-    const distance=p*Math.max(0,innerWidth-bot.offsetWidth-98);
-    bot.style.transform="translateX("+distance+"px)";
-    bot.style.setProperty("--trail",distance+"px");
-    const swing=walking?Math.sin(cur*.065)*26:0;
-    parts.forEach((part,i)=>{
-      part.style.transformOrigin=["29px 62px","43px 62px","20px 44px","52px 44px"][i];
-      part.style.transform="rotate("+([1,-1,-.8,.8][i]*swing)+"deg)";
-    });
-    if(walking)bot.querySelector("svg")!.style.transform="scaleX("+Math.sign(delta)+")";
-    frame=walking?requestAnimationFrame(update):0;
-  }
-  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
-  schedule();
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("resize",schedule);
-  return ()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule)}
- },[]);
- return <button ref={ref} aria-label="Wave to the scroll robot" className="fixed bottom-1 left-2 z-30 w-11 sm:w-16"
- onClick={()=>ref.current?.querySelector("#cr-ar")?.animate([0,-145,-105,-145,0].map(v=>({transform:"rotate("+v+"deg)"})),950)}>
- <span className="pointer-events-none absolute bottom-0 right-1/2 h-0.5 bg-gradient-to-r from-violet-400 to-cyan-300" style={{width:"var(--trail)"}}/>
-      <svg viewBox="0 0 72 82" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="36" cy="78" rx="16" ry="3.5" fill="#53eaff" opacity=".28"/>
-        <g className="cr-ll" id="cr-ll"><rect x="25" y="61" width="8" height="14" rx="4" fill="#cbd5e1"/><rect x="24" y="72" width="12" height="5.5" rx="2.75" fill="#53eaff"/></g>
-        <g className="cr-lr" id="cr-lr"><rect x="39" y="61" width="8" height="14" rx="4" fill="#cbd5e1"/><rect x="38" y="72" width="12" height="5.5" rx="2.75" fill="#ae86ff"/></g>
-        <g className="cr-al" id="cr-al"><rect x="13" y="42" width="7" height="17" rx="3.5" fill="#53eaff"/></g>
-        <g className="cr-ar" id="cr-ar"><rect x="52" y="42" width="7" height="17" rx="3.5" fill="#ae86ff"/></g>
-        <g className="cr-body" id="cr-body">
-          <g className="cr-ant" id="cr-ant"><line x1="36" y1="18" x2="36" y2="8" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round"/><circle cx="36" cy="6.5" r="3.6" fill="#53eaff"/></g>
-          <rect x="16" y="16" width="40" height="26" rx="11" fill="#e2e8f0"/>
-          <rect x="21" y="21" width="30" height="15" rx="6" fill="#08142a"/>
-          <circle className="cr-eye" cx="30" cy="28.5" r="3" fill="#53eaff"/>
-          <circle className="cr-eye" cx="42" cy="28.5" r="3" fill="#ae86ff"/>
-          <path d="M33.5 31.8 Q36 34.2 38.5 31.8" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
-          <rect x="21" y="43" width="30" height="20" rx="8" fill="#e2e8f0"/>
-          <rect x="28" y="49" width="16" height="8" rx="4" fill="#08142a"/>
-          <circle cx="32.5" cy="53" r="1.8" fill="#53eaff"/>
-          <rect x="36.5" y="51.7" width="4.8" height="2.6" rx="1.3" fill="#ae86ff"/>
-        </g>
-      </svg>
- </button>
+   const node=ref.current;
+   if(!node)return;
+   const preview=!!node.closest(".studio-preview");
+   if(preview){
+     node.style.position="absolute";
+     node.style.zIndex="25";
+   }
+   return startScrollRunner(node,preview,warEnabled);
+ },[warEnabled]);
+ return <div ref={ref} className="pointer-events-none fixed inset-x-0 bottom-0 z-[35] h-[94px] sm:h-[104px]">
+   <canvas data-runner="fx" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[100dvh] w-full"/>
+   <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[4px] bg-slate-400/20"/>
+   <div data-runner="fill" aria-hidden="true" className="absolute bottom-0 left-0 h-[4px] w-0 bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-300 shadow-[0_0_12px_#22d3ee]"/>
+   <div data-runner="hit" aria-hidden="true" className="pointer-events-auto absolute inset-x-0 bottom-0 h-3 cursor-ew-resize touch-none"/>
+   <div data-runner="anchor" aria-hidden="true" className="pointer-events-auto absolute bottom-[3px] left-12 h-[80px] w-[100px] -translate-x-1/2 cursor-grab touch-none sm:h-[92px] sm:w-[115px]">
+     <div data-runner="svg" className="size-full"/>
+   </div>
+   <input data-runner="input" aria-label="Page scroll progress" type="range" min={0} max={1000} step={1} defaultValue={0} className="pointer-events-auto sr-only focus:not-sr-only focus:absolute focus:bottom-3 focus:left-3 focus:w-40"/>
+ </div>
 }
 
 export function Companion(){
