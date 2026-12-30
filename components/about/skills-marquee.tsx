@@ -4,6 +4,8 @@ import { useState, type FC } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useCms } from "@/components/portfolio/cms-context";
+import { skillDetail } from "@/lib/skill-details";
+import { useSkillHover, type BindSkill } from "./skill-hover";
 
 const CREATIVE_TOOLS = [
   {
@@ -99,7 +101,7 @@ const CreativeAppIcon: FC<{ tool: (typeof CREATIVE_TOOLS)[number] }> = ({ tool }
   );
 };
 
-const CreativeSkills: FC = () => (
+const CreativeSkills: FC<{ bind: BindSkill }> = ({ bind }) => (
   <motion.section
     aria-labelledby="creative-skills-heading"
     initial={{ opacity: 0 }}
@@ -119,19 +121,21 @@ const CreativeSkills: FC = () => (
     </p>
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {CREATIVE_TOOLS.map((tool) => (
-        <li
-          key={tool.name}
-          className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-        >
-          <CreativeAppIcon tool={tool} />
-          <div className="min-w-0">
-            <p className="text-sm font-medium leading-snug text-neutral-100">
-              {tool.name}
-            </p>
-            <p className="mt-1 text-xs leading-snug text-neutral-400">
-              {tool.description}
-            </p>
-          </div>
+        <li key={tool.name} className="min-w-0">
+          <button
+            {...bind(skillDetail(tool.name, tool.description, tool.mark, tool.accent), "creative:" + tool.name)}
+            className="group flex h-full w-full min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition-[background-color,border-color,box-shadow] duration-300 hover:border-cyan-300/35 hover:bg-white/[0.07] hover:shadow-[0_0_24px_rgba(34,211,238,0.07)] focus-visible:outline-2 focus-visible:outline-cyan-300"
+          >
+            <CreativeAppIcon tool={tool} />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium leading-snug text-neutral-100">
+                {tool.name}
+              </span>
+              <span className="mt-1 block text-xs leading-snug text-neutral-400">
+                {tool.description}
+              </span>
+            </span>
+          </button>
         </li>
       ))}
     </ul>
@@ -172,6 +176,7 @@ const TOOLKIT_CATEGORIES = [
 export const SkillsMarquee: FC = () => {
   const { skills } = useCms();
   const [paused, setPaused] = useState(false);
+  const inspection = useSkillHover();
   const uniqueSkills = [...new Set(
     skills.filter((skill) => typeof skill === "string" && skill.trim()).map((skill) => skill.trim())
   )];
@@ -205,7 +210,7 @@ export const SkillsMarquee: FC = () => {
         viewport={{ once: true }}
         transition={{ duration: 0.8 }}
       >
-        <div className="mb-6 flex flex-wrap items-center gap-4">
+        <div className="mb-3 flex flex-wrap items-center gap-4">
           <h3 id="toolkit-heading" className="text-eyebrow">My Toolkit</h3>
           <div className="h-px min-w-8 flex-1 bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
           <button
@@ -219,6 +224,8 @@ export const SkillsMarquee: FC = () => {
           </button>
         </div>
 
+        <p className="mb-5 text-xs text-neutral-400">Hover for a second or tap a skill to view its details.</p>
+
         <div
           className="group/toolkit relative flex gap-4 overflow-x-auto pb-3 [--gap:1rem] motion-safe:overflow-hidden"
           aria-label="Technical skill categories"
@@ -227,32 +234,37 @@ export const SkillsMarquee: FC = () => {
             <div
               key={copy}
               aria-hidden={copy === 1 ? true : undefined}
-              className={`flex min-w-full shrink-0 items-stretch justify-around gap-4 motion-safe:animate-marquee group-hover/toolkit:[animation-play-state:paused] ${paused ? "[animation-play-state:paused]" : ""} ${copy === 1 ? "motion-reduce:hidden" : ""}`}
+              className={`flex min-w-full shrink-0 items-stretch justify-around gap-4 motion-safe:animate-marquee group-hover/toolkit:[animation-play-state:paused] ${paused || inspection.busy ? "[animation-play-state:paused]" : ""} ${copy === 1 ? "motion-reduce:hidden" : ""}`}
             >
               {visibleGroups.map((group) => (
                 <section
                   key={group.title}
                   className={`relative w-[min(82vw,360px)] shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#0b141b]/90 p-5 shadow-[0_12px_35px_rgba(0,0,0,0.22)] backdrop-blur-sm transition-colors duration-300 sm:w-[360px] md:p-6 xl:w-[400px] ${group.cardAccent}`}
                 >
-                  <div className="mb-4 flex min-h-11 items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-mono text-sm font-semibold ${group.accent}`}
+                  <h4 className="mb-4 text-base font-semibold leading-snug text-white">
+                    <button
+                      {...inspection.bind(skillDetail(group.title, "Toolkit category", group.mark, group.accent), "category:" + copy + ":" + group.title, copy === 1 ? -1 : 0)}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl text-left transition-colors hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
                     >
-                      {group.mark}
-                    </span>
-                    <h4 className="text-base font-semibold leading-snug text-white">
-                      {group.title}
-                    </h4>
-                  </div>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-mono text-sm font-semibold ${group.accent}`}
+                      >
+                        {group.mark}
+                      </span>
+                      <span>{group.title}</span>
+                    </button>
+                  </h4>
 
                   <ul className="flex flex-wrap items-start gap-2 border-t border-white/10 pt-4">
                     {group.skills.map((skill) => (
-                      <li
-                        key={skill}
-                        className="max-w-full break-words rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium leading-snug text-neutral-200 transition-colors hover:border-white/25 hover:bg-white/10 sm:text-sm"
-                      >
-                        {skill}
+                      <li key={skill} className="max-w-full">
+                        <button
+                          {...inspection.bind(skillDetail(skill, group.title, skill.slice(0, 2).toUpperCase(), group.accent), "skill:" + copy + ":" + group.title + ":" + skill, copy === 1 ? -1 : 0)}
+                          className="max-w-full break-words rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-left text-xs font-medium leading-snug text-neutral-200 transition-colors duration-200 hover:border-cyan-300/40 hover:bg-cyan-300/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:text-sm"
+                        >
+                          {skill}
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -263,7 +275,8 @@ export const SkillsMarquee: FC = () => {
         </div>
       </motion.section>
 
-      <CreativeSkills />
+      <CreativeSkills bind={inspection.bind} />
+      {inspection.popup}
     </div>
   );
 };
