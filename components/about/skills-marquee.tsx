@@ -2,8 +2,6 @@
 
 import { type FC } from "react";
 import { motion } from "motion/react";
-import { Marquee } from "@/components/portfolio/marquee";
-import { MARQUEE, SKILL_CHIP_CLASS } from "@/constants/about-constants";
 import { useCms } from "@/components/portfolio/cms-context";
 
 const CREATIVE_TOOLS = [
@@ -77,40 +75,111 @@ const CreativeSkills: FC = () => (
   </motion.section>
 );
 
-const Chip: FC<{ skill: string }> = ({ skill }) => (
-  <span className={SKILL_CHIP_CLASS}>{skill}</span>
-);
+const TOOLKIT_CATEGORIES = [
+  {
+    title: "AI & Machine Learning",
+    mark: "AI",
+    accent: "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
+    cardAccent: "hover:border-cyan-400/40",
+    matches: /^(machine learning|artificial intelligence|ai|ai fundamentals|ai\/ml|deep learning|computer vision|yolo.*|onnx.*|object tracking|image processing|python|opencv|tensorflow|pytorch|scikit-learn|numpy|pandas|keras)$/i,
+  },
+  {
+    title: "Web Development",
+    mark: "</>",
+    accent: "border-indigo-400/30 bg-indigo-400/10 text-indigo-300",
+    cardAccent: "hover:border-indigo-400/40",
+    matches: /^(web development|frontend development|front-end development|backend development|back-end development|full.stack development|responsive web( design)?|html5?|css3?|javascript|typescript|php|laravel|node(\.js|js)?|react(\.js|js)?|next(\.js|js)?|express(\.js|js)?|rest(ful)? apis?|api development|bootstrap|tailwind( css)?|fastapi|django|flask|vue(\.js)?|angular)$/i,
+  },
+  {
+    title: "Databases",
+    mark: "DB",
+    accent: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+    cardAccent: "hover:border-emerald-400/40",
+    matches: /^(database(s| design| management)?|sql|nosql|mongodb|mongo db|sqlite|mysql|my sql|postgres(ql)?|supabase|firebase|redis|mariadb|microsoft sql server|sql server)$/i,
+  },
+  {
+    title: "Development Tools",
+    mark: ">_",
+    accent: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+    cardAccent: "hover:border-amber-400/40",
+    matches: /^(git|github|gitlab|jupyter( ?lab| notebooks?)?|anaconda|conda|docker|kubernetes|vs code|visual studio code|postman|linux|ci\/cd|github actions|cloud computing|aws|azure|gcp|vercel|npm)$/i,
+  },
+] as const;
 
-export const SkillsMarquee: FC = () => { const skills=useCms().skills; return (
-  <div className="mt-16">
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
-      className="mb-6 flex items-center justify-between"
-    >
-      <p className="text-eyebrow">My Toolkit</p>
-      <div className="ml-6 h-px flex-1 bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
-    </motion.div>
+export const SkillsMarquee: FC = () => {
+  const { skills } = useCms();
+  const uniqueSkills = [...new Set(
+    skills.filter((skill) => typeof skill === "string" && skill.trim()).map((skill) => skill.trim())
+  )];
 
-    <div className="relative overflow-hidden">
-      <Marquee className={MARQUEE.forward} pauseOnHover>
-        {skills.map((skill) => (
-          <Chip key={skill} skill={skill} />
-        ))}
-      </Marquee>
+  const groups = TOOLKIT_CATEGORIES.map((category) => ({
+    ...category,
+    skills: uniqueSkills.filter((skill) => category.matches.test(skill)),
+  }));
 
-      <Marquee reverse className={MARQUEE.reverse} pauseOnHover>
-        {[...skills].reverse().map((skill) => (
-          <Chip key={`reverse-${skill}`} skill={skill} />
-        ))}
-      </Marquee>
+  // Keep newly added CMS skills visible even when no category matches.
+  const otherSkills = uniqueSkills.filter(
+    (skill) => !TOOLKIT_CATEGORIES.some((category) => category.matches.test(skill))
+  );
+  const visibleGroups = [
+    ...groups,
+    {
+      title: "Other Technical Skills",
+      mark: "+",
+      accent: "border-violet-400/30 bg-violet-400/10 text-violet-300",
+      cardAccent: "hover:border-violet-400/40",
+      skills: otherSkills,
+    },
+  ].filter((group) => group.skills.length > 0);
 
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-1/6 bg-gradient-to-r from-primary to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-1/6 bg-gradient-to-l from-primary to-transparent" />
+  return (
+    <div className="relative z-10 mt-16">
+      <motion.section
+        aria-labelledby="toolkit-heading"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+      >
+        <div className="mb-6 flex items-center gap-4">
+          <h3 id="toolkit-heading" className="text-eyebrow">My Toolkit</h3>
+          <div className="h-px flex-1 bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {visibleGroups.map((group) => (
+            <section
+              key={group.title}
+              className={`relative min-w-0 overflow-hidden rounded-2xl border border-white/15 bg-[#0b141b]/90 p-5 shadow-[0_12px_35px_rgba(0,0,0,0.22)] backdrop-blur-sm transition-colors duration-300 md:p-6 ${group.cardAccent}`}
+            >
+              <div className="mb-5 flex min-h-12 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border font-mono text-sm font-semibold ${group.accent}`}
+                >
+                  {group.mark}
+                </span>
+                <h4 className="text-base font-semibold leading-snug text-white">
+                  {group.title}
+                </h4>
+              </div>
+
+              <ul className="flex flex-wrap items-start gap-2 border-t border-white/10 pt-4">
+                {group.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="max-w-full break-words rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium leading-snug text-neutral-200 transition-colors hover:border-white/25 hover:bg-white/10 sm:text-sm"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </motion.section>
+
+      <CreativeSkills />
     </div>
-
-    <CreativeSkills />
-  </div>
-); };
+  );
+};
