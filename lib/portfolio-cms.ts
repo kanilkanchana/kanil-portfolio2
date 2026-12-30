@@ -49,7 +49,7 @@ export type CmsData = {
   meteorWords: string[];
   animation: {
     sphere:boolean; walker:boolean; companion:boolean; planets:boolean;
-    heroScene:string; aboutScene:string; backgroundPresetVersion?:number;
+    heroScene:string; aboutScene:string; backgroundPresetVersion?:number; warOverlay?:number;
     enabled: boolean;
     heroAutoFit: boolean;
     nameEnabled: boolean;
@@ -90,7 +90,7 @@ export const DEFAULT_CMS: CmsData = {
   meteorWords: ["ML", "YOLO", "ONNX", "PHP", "Python", "Laravel", "React", "Next.js", "JavaScript", "TypeScript", "SQL", "REST API", "Node.js", "HTML", "CSS", "Docker", "Git", "OpenCV", "AI"],
   animation: {
     sphere:true, walker:true, companion:true, planets:true,
-    heroScene:"original",aboutScene:"robo-war",backgroundPresetVersion:1,
+    heroScene:"original",aboutScene:"robo-war",backgroundPresetVersion:1,warOverlay:65,
     enabled: true,
     heroAutoFit: true,
     nameEnabled: true,
@@ -215,6 +215,9 @@ export function normalizeCms(raw: unknown): CmsData {
         ? "robo-war"
         : r.animation?.aboutScene ?? DEFAULT_CMS.animation.aboutScene,
       backgroundPresetVersion: 1,
+      warOverlay: typeof r.animation?.warOverlay === "number" && Number.isFinite(r.animation.warOverlay)
+        ? Math.min(100, Math.max(0, Math.round(r.animation.warOverlay)))
+        : 65,
     },
     heroWords:
       Array.isArray(r.heroWords) && r.heroWords.length
