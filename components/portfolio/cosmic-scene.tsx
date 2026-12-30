@@ -11,10 +11,17 @@ export function CosmicScene({area,children}:{area:"heroScene"|"aboutScene";child
    if(root.current && preset)return startCosmos(root.current,preset,animation.planets);
  },[preset,animation.planets]);
  if(!preset)return children??null;
+ if(preset.id==="robo-war"){
+   const overlay = Math.min(100, Math.max(0, animation.warOverlay ?? 65)) / 100;
+   return <div key={preset.id} ref={root} aria-hidden className="pointer-events-none absolute inset-0">
+     <canvas className="fallback-canvas absolute inset-0 -z-20 size-full" style={{background:preset.bg}}/>
+     <canvas className="war-effects-canvas pointer-events-none absolute inset-0 z-20 size-full" style={{opacity:overlay}}/>
+   </div>
+ }
  return <div key={preset.id} ref={root} aria-hidden className="pointer-events-none absolute inset-0 -z-20 overflow-hidden"
- style={{opacity:preset.id==="arctic"?0.32:preset.id==="robo-war"?0.9:area==="heroScene"?1:0.72,background:preset.bg}}>
+ style={{opacity:preset.id==="arctic"?0.32:area==="heroScene"?1:0.72,background:preset.bg}}>
  <canvas className="fallback-canvas absolute inset-0 size-full"/>
- {preset.id!=="robo-war"&&<canvas className="planets-canvas absolute inset-0 size-full"/>}
+ <canvas className="planets-canvas absolute inset-0 size-full"/>
  </div>
 }
 
