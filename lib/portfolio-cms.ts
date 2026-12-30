@@ -49,7 +49,7 @@ export type CmsData = {
   meteorWords: string[];
   animation: {
     sphere:boolean; walker:boolean; companion:boolean; planets:boolean;
-    heroScene:string; aboutScene:string;
+    heroScene:string; aboutScene:string; backgroundPresetVersion?:number;
     enabled: boolean;
     heroAutoFit: boolean;
     nameEnabled: boolean;
@@ -90,7 +90,7 @@ export const DEFAULT_CMS: CmsData = {
   meteorWords: ["ML", "YOLO", "ONNX", "PHP", "Python", "Laravel", "React", "Next.js", "JavaScript", "TypeScript", "SQL", "REST API", "Node.js", "HTML", "CSS", "Docker", "Git", "OpenCV", "AI"],
   animation: {
     sphere:true, walker:true, companion:true, planets:true,
-    heroScene:"original",aboutScene:"nebula",
+    heroScene:"original",aboutScene:"robo-war",backgroundPresetVersion:1,
     enabled: true,
     heroAutoFit: true,
     nameEnabled: true,
@@ -208,7 +208,14 @@ export function normalizeCms(raw: unknown): CmsData {
   return {
     ...DEFAULT_CMS,
     ...r,
-    animation: { ...DEFAULT_CMS.animation, ...(r.animation ?? {}) },
+    animation: {
+      ...DEFAULT_CMS.animation,
+      ...(r.animation ?? {}),
+      aboutScene: !r.animation?.backgroundPresetVersion && r.animation?.aboutScene === "nebula"
+        ? "robo-war"
+        : r.animation?.aboutScene ?? DEFAULT_CMS.animation.aboutScene,
+      backgroundPresetVersion: 1,
+    },
     heroWords:
       Array.isArray(r.heroWords) && r.heroWords.length
         ? r.heroWords.filter((x) => typeof x === "string").slice(0, 15)
