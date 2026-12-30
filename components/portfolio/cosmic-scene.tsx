@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {PRESETS,startCosmos} from "@/lib/cosmic";
 import {useCms} from "./cms-context";
 
@@ -14,7 +14,7 @@ export function CosmicScene({area,children}:{area:"heroScene"|"aboutScene";child
  if(preset.id==="robo-war"){
    const overlay = Math.min(100, Math.max(0, animation.warOverlay ?? 65)) / 100;
    return <div key={preset.id} ref={root} aria-hidden className="pointer-events-none absolute inset-0">
-     <canvas className="fallback-canvas absolute inset-0 -z-20 size-full" style={{background:preset.bg}}/>
+     <canvas className="fallback-canvas absolute inset-0 -z-20 size-full"/>
      <canvas className="war-effects-canvas pointer-events-none absolute inset-0 z-20 size-full" style={{opacity:overlay}}/>
    </div>
  }
@@ -81,24 +81,88 @@ export function Walker(){
 
 export function Companion(){
  const ref=useRef<HTMLButtonElement>(null);
+ const {animation}=useCms();
+ const [emotion,setEmotion]=useState<"happy"|"watch"|"wow"|"scared">("happy");
+ const war=animation.aboutScene==="robo-war";
  useEffect(()=>{
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const node=ref.current!;
-  const head=node.querySelector<SVGGElement>("#ai-head")!;
-  const face=node.querySelector<SVGGElement>("#ai-face")!;
-  function look(e:PointerEvent){
+  const node=ref.current;
+  if(!node)return;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const head=node.querySelector<SVGGElement>("#ai-head");
+  const face=node.querySelector<SVGGElement>("#ai-face");
+  if(!head||!face)return;
+  const scope=node.closest("[data-war-scope]")??node.closest(".studio-preview");
+  let lastPointer=performance.now();
+  let lastActivity=0;
+  let target={x:0,y:0};
+  let lockedUntil=0;
+  let nextImpact=0;
+  const lookAt=(px:number,py:number)=>{
+    if(reduced)return;
     const b=node.getBoundingClientRect();
-    const x=Math.tanh((e.clientX-b.left-b.width/2)/200);
-    const y=Math.tanh((e.clientY-b.top-75)/180);
-    head.style.transform="rotate("+x*8+"deg)";
-    face.style.transform="translate("+x*5+"px,"+y*4+"px)";
+    const x=Math.tanh((px-b.left-b.width/2)/180);
+    const y=Math.tanh((py-b.top-75)/160);
+    head.style.transform="rotate("+x*12+"deg)";
+    face.style.transform="translate("+x*6+"px,"+y*4+"px)";
+  };
+  function look(e:PointerEvent){
+    lastPointer=performance.now();
+    if(lastPointer<lockedUntil)return;
+    setEmotion("happy");
+    lookAt(e.clientX,e.clientY);
   }
-  window.addEventListener("pointermove",look);
-  window.addEventListener("pointerdown",look);
-  return ()=>{window.removeEventListener("pointermove",look);window.removeEventListener("pointerdown",look)}
- },[]);
- return <button ref={ref} aria-label="Make the AI robot jump" className="col-span-2 mx-auto my-2 rounded-3xl drop-shadow-[0_0_18px_#38bdf85e]"
- onClick={()=>ref.current?.animate([{transform:"translateY(0)"},{transform:"translateY(-16px) rotate(9deg)"},{transform:"translateY(0)"}],500)}>
+  function onWar(event:Event){
+    const detail=(event as CustomEvent<{kind:string;x:number;y:number;radius?:number}>).detail;
+    if(!detail||!Number.isFinite(detail.x)||!Number.isFinite(detail.y))return;
+    const now=performance.now();
+    if(detail.kind==="activity"){
+      target={x:detail.x,y:detail.y};
+      lastActivity=now;
+      return;
+    }
+    if(detail.kind!=="blast"&&detail.kind!=="impact")return;
+    const b=node.getBoundingClientRect();
+    const near=Math.hypot(detail.x-(b.left+b.width/2),detail.y-(b.top+b.height/2))<=(detail.radius??75)+30;
+    if(detail.kind==="impact"&&(!near||now<nextImpact||now<lockedUntil))return;
+    nextImpact=now+2200;
+    lockedUntil=now+(near?1900:1600);
+    lookAt(detail.x,detail.y);
+    setEmotion(near?"scared":"wow");
+    if(!reduced){
+      node.getAnimations().forEach(a=>a.cancel());
+      node.animate(near?[
+        {transform:"translate(0,0) scale(1)"},
+        {transform:"translate(-7px,9px) rotate(-9deg) scale(.85)"},
+        {transform:"translate(6px,7px) rotate(7deg) scale(.87)"},
+        {transform:"translate(-3px,6px) rotate(-4deg) scale(.9)"},
+        {transform:"translate(0,0) scale(1)"}
+      ]:[{transform:"translateY(0)"},{transform:"translateY(-19px) rotate(6deg) scale(1.05)"},{transform:"translateY(0)"}],
+      {duration:near?750:620,easing:"ease-out"});
+    }
+  }
+  const timer=window.setInterval(()=>{
+    const now=performance.now();
+    if(now<lockedUntil)return;
+    if(war&&now-lastPointer>1800&&now-lastActivity<3500){
+      setEmotion("watch");
+      lookAt(target.x,target.y);
+    }else{
+      setEmotion("happy");
+      if(now-lastPointer>3500){head.style.transform="";face.style.transform="";}
+    }
+  },220);
+  window.addEventListener("pointermove",look,{passive:true});
+  scope?.addEventListener("portfolio-war-reaction",onWar);
+  return ()=>{
+    window.clearInterval(timer);
+    window.removeEventListener("pointermove",look);
+    scope?.removeEventListener("portfolio-war-reaction",onWar);
+    node.getAnimations().forEach(a=>a.cancel());
+  };
+ },[war]);
+ return <button ref={ref} data-war-companion aria-label={war?"Make the AI robot react to an EMP blast":"Make the AI robot jump"} className="relative col-span-2 mx-auto my-2 rounded-3xl drop-shadow-[0_0_18px_#38bdf85e]"
+ onClick={()=>{if(!war&&!matchMedia("(prefers-reduced-motion: reduce)").matches)ref.current?.animate([{transform:"translateY(0)"},{transform:"translateY(-16px) rotate(9deg)"},{transform:"translateY(0)"}],500)}}>
+        {war&&emotion!=="happy"&&<span aria-hidden className={`pointer-events-none absolute -top-3 right-0 z-10 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg ${emotion==="scared"?"border-amber-300/50 bg-slate-950 text-amber-200":"border-cyan-300/45 bg-slate-950 text-cyan-200"}`}>{emotion==="scared"?"Eek!":emotion==="wow"?"Wow!":"Watching..."}</span>}
         <svg id="ai-svg" viewBox="0 0 120 134" fill="none" xmlns="http://www.w3.org/2000/svg" width="164" height="183">
           <defs>
             <linearGradient id="aiAccentGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
@@ -131,13 +195,16 @@ export function Companion(){
             <rect x="29" y="37" width="62" height="36" rx="16" fill="#090c18" stroke="url(#aiAccentGrad)" strokeWidth="1.6" />
             
             <g id="ai-face">
-              <ellipse className="robo-eye" cx="46" cy="54" rx="6.2" ry="7.4" fill="#52eaff" />
-              <ellipse className="robo-eye" cx="74" cy="54" rx="6.2" ry="7.4" fill="#af86ff" />
+              <ellipse className="robo-eye" cx="46" cy="54" rx={emotion==="wow"?8.5:emotion==="scared"?8:emotion==="watch"?6.5:6.2} ry={emotion==="wow"||emotion==="scared"?10:emotion==="watch"?6.5:7.4} fill={emotion==="scared"?"#fbbf24":"#52eaff"} />
+              <ellipse className="robo-eye" cx="74" cy="54" rx={emotion==="wow"?8.5:emotion==="scared"?8:emotion==="watch"?6.5:6.2} ry={emotion==="wow"||emotion==="scared"?10:emotion==="watch"?6.5:7.4} fill={emotion==="scared"?"#fb923c":"#af86ff"} />
               <circle cx="48" cy="51.5" r="2" fill="#ffffff" opacity="0.9" />
               <circle cx="76" cy="51.5" r="2" fill="#ffffff" opacity="0.9" />
               <ellipse cx="37" cy="60.5" rx="3.2" ry="1.8" fill="#f472b6" opacity="0.55" />
               <ellipse cx="83" cy="60.5" rx="3.2" ry="1.8" fill="#f472b6" opacity="0.55" />
-              <path d="M54 62.5 Q60 66.5 66 62.5" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              {emotion==="wow"?<ellipse cx="60" cy="65" rx="4" ry="5" fill="#ffffff"/>:emotion==="scared"?<>
+                <path d="M53 67 Q60 60 67 67" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" fill="none"/>
+                <path d="M39 45 L50 47 M70 47 L81 45" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
+              </>:<path d={emotion==="watch"?"M55 64 Q60 66 65 64":"M54 62.5 Q60 66.5 66 62.5"} stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" fill="none"/>}
             </g>
             
             <rect x="40" y="89" width="40" height="9" rx="4.5" fill="url(#aiShellGrad)" />

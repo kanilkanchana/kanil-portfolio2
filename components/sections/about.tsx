@@ -28,6 +28,7 @@ export const About: FC = () => {
     <section
       ref={sectionRef}
       id="about"
+      data-war-scope
       className="c-space section-spacing isolate relative overflow-hidden"
     >
       <CosmicScene area="aboutScene"/>
@@ -52,7 +53,7 @@ export const About: FC = () => {
 
       <div className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <AboutBio />
-        <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+        <div data-war-zone="robots" className="relative grid grid-cols-2 gap-4 lg:col-span-5">
           {STATS.map((stat, index) => (
             <AboutStatCard key={stat.label} {...stat} value={index===0 ? String(projects.length).padStart(2,"0") : index===2 ? String(services.length).padStart(2,"0") : stat.value} index={index} />
           ))}
@@ -60,7 +61,9 @@ export const About: FC = () => {
         </div>
       </div>
 
-      <SkillsMarquee />
+      <div data-war-zone="humans" className="relative flow-root">
+        <SkillsMarquee />
+      </div>
     </section>
   );
 };
