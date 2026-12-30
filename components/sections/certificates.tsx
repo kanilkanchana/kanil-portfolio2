@@ -23,10 +23,10 @@ function CertificateArtwork({certificate, selected}: {certificate:Certificate; s
       alt={selected ? certificate.title + " certificate" : ""}
       loading={selected ? "eager" : "lazy"}
       onError={()=>setFailed(true)}
-      className="h-full w-full rounded-xl object-contain"
+      className="block h-auto w-auto max-h-full max-w-full rounded-[3px] object-contain shadow-[0_16px_45px_rgba(0,0,0,0.35)]"
     />
   ) : (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl bg-[radial-gradient(ellipse_at_top,#17324a,#081320_75%)] px-4 text-center">
+    <div className="flex h-full w-full max-w-sm flex-col items-center justify-center gap-3 px-4 text-center">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className="size-10 shrink-0 text-cyan-300 sm:size-14">
         <rect x="6" y="5" width="36" height="30" rx="4" stroke="currentColor" strokeWidth="1.5"/>
         <path d="M14 14H34M14 20H29" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
@@ -74,9 +74,9 @@ export const Certificates = () => {
     <p className="text-eyebrow">Credentials</p>
     <h2 className="text-heading mt-3 mb-8">My <span className="text-gradient">Certificates</span></h2>
 
-    <div className="relative mx-auto max-w-6xl rounded-[2rem] border border-cyan-300/15 bg-[#071523]/65 px-2 pb-6 pt-3 backdrop-blur-md sm:px-6 sm:pb-8">
-      <div className="relative isolate h-[clamp(205px,38vw,430px)] overflow-hidden rounded-2xl" style={{perspective:"1100px"}}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.09),transparent_65%)]"/>
+    <div className="relative mx-auto w-full max-w-7xl pb-3">
+      <div className="relative isolate h-[clamp(300px,67vw,610px)] overflow-hidden sm:h-[clamp(420px,51vw,610px)]" style={{perspective:"1100px"}}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.055),transparent_68%)]"/>
         <AnimatePresence initial={false}>
           {slots.map(({index:cardIndex,side})=>{
             const certificate=certificates[cardIndex];
@@ -98,13 +98,13 @@ export const Certificates = () => {
               exit={{opacity:0,scale:.68}}
               transition={reduce?{duration:0}:{type:"spring",stiffness:230,damping:29,mass:.85}}
               style={{zIndex:selected?10:2,transformStyle:"preserve-3d"}}
-              className={`absolute inset-y-3 left-1/2 w-[75%] max-w-[680px] overflow-hidden rounded-2xl border p-2 sm:w-[64%] sm:p-3 lg:w-[54%] ${selected?"border-cyan-300/45 bg-[#0a1928] shadow-[0_12px_50px_rgba(0,0,0,0.5)]":"border-white/10 bg-[#0b1d2e]"}`}
+              className="pointer-events-none absolute inset-y-3 left-1/2 w-[76%] max-w-[820px] sm:w-[70%] lg:w-[60%]"
             >
               {selected ? (certificate.imageUrl ?
-                <a href={certificate.imageUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open full-size "+certificate.title} className="block h-full w-full rounded-xl focus-visible:outline-2 focus-visible:outline-cyan-300">{image}</a>
-                : <div className="h-full w-full">{image}</div>
+                <a href={certificate.imageUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open full-size "+certificate.title} className="pointer-events-auto flex h-full w-full items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-cyan-300">{image}</a>
+                : <div className="flex h-full w-full items-center justify-center">{image}</div>
               ) : (
-                <button type="button" onClick={()=>setIndex(cardIndex)} aria-label={"Select "+certificate.title} tabIndex={-1} className="block h-full w-full cursor-pointer rounded-xl">{image}</button>
+                <button type="button" onClick={()=>setIndex(cardIndex)} aria-label={"Select "+certificate.title} tabIndex={-1} className="pointer-events-auto flex h-full w-full cursor-pointer items-center justify-center">{image}</button>
               )}
             </motion.div>;
           })}
@@ -112,7 +112,7 @@ export const Certificates = () => {
         {count>1&&<><Arrow direction={-1} onClick={()=>move(-1)}/><Arrow direction={1} onClick={()=>move(1)}/></>}
       </div>
 
-      <div className="mx-auto mt-5 max-w-2xl px-3 text-center" aria-live="polite" aria-atomic="true">
+      <div className="mx-auto mt-4 max-w-2xl px-3 text-center" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={active.id+":"+activeIndex}
             initial={reduce?false:{opacity:0,y:8}}
@@ -130,7 +130,7 @@ export const Certificates = () => {
           </motion.div>
         </AnimatePresence>
       </div>
-      {count>1&&count<=12&&<div className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Choose certificate">
+      {count>1&&count<=12&&<div className="mt-4 flex flex-wrap items-center justify-center gap-1.5" aria-label="Choose certificate">
         {certificates.map((certificate,i)=><button type="button" key={certificate.id+":"+i} aria-label={"Show certificate "+(i+1)} aria-current={i===activeIndex?"true":undefined} onClick={()=>setIndex(i)} className="flex h-8 min-w-7 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-cyan-300">
           <span aria-hidden="true" className={`h-2 rounded-full transition-all duration-300 ${i===activeIndex?"w-6 bg-cyan-300 shadow-[0_0_9px_rgba(103,232,249,0.65)]":"w-2 bg-slate-500 hover:bg-cyan-200"}`}/>
         </button>)}
