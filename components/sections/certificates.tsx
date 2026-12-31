@@ -61,6 +61,12 @@ export const Certificates = () => {
   if (!count) return null;
   const activeIndex = wrap(index,count);
   const active = certificates[activeIndex];
+  const verificationUrl = active.url?.trim() || "";
+  const canVerify = /^https?:\/\/[^\s]+$/i.test(verificationUrl);
+  const description = canVerify
+    ? (active.description || "").replace(/(?:^|\s+)verify\s*[-:–]\s*(https?:\/\/\S+)\s*$/i,
+        (line, link: string) => link.replace(/\/public_url\/?$/, "") === verificationUrl.replace(/\/public_url\/?$/, "") ? "" : line).trim()
+    : active.description;
   const slots = certificateSlots(count,activeIndex);
   const move = (direction:-1|1) => setIndex(previous=>wrap(previous+direction,count));
 
@@ -125,8 +131,18 @@ export const Certificates = () => {
             </span>
             <h3 className="text-xl font-semibold text-white sm:text-2xl">{active.title}</h3>
             <p className="mt-2 text-sm text-cyan-200/80 sm:text-base">{active.issuer}{active.year&&` · ${active.year}`}</p>
-            {active.description&&<p className="mt-3 text-sm leading-relaxed text-neutral-300">{active.description}</p>}
-            {active.url&&<a href={active.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl border border-cyan-300/30 px-4 py-2 text-sm text-cyan-100 transition-colors hover:bg-cyan-300/10 focus-visible:outline-2 focus-visible:outline-cyan-300">View credential ↗</a>}
+            {description && <p className="mt-3 text-sm leading-relaxed text-neutral-300">{description}</p>}
+            {canVerify && (
+              <a href={verificationUrl} target="_blank" rel="noopener noreferrer"
+                className="group mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-400/15 transition-colors hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2 3 6v6c0 5 6 9 9 10 3-1 9-5 9-10V6Z" />
+                  <path d="m8 12 3 3 5-6" />
+                </svg>
+                Verify Credential
+                <span aria-hidden="true" className="text-lg leading-none motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5">↗</span>
+              </a>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
